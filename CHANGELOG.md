@@ -2,6 +2,12 @@
 
 All notable changes to igel-mcp. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- **README is shorter:** setup by hand, the AI app entries, configuration and troubleshooting are pages under `docs/` now. The Windows ZIP and the install folder carry these pages and their pictures
+
 ## [0.1.0] - 2026-12-15
 
 First release. Read-only MCP server for IGEL UMS 12 and IGEL OS 12 devices, tested against UMS 12.15.100.

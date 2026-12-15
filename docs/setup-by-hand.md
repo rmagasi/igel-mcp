@@ -23,7 +23,7 @@ The setup wizard does steps 3, 4, 6, 7 and 8 for you ([quick start](../README.md
 5. **Make SQL Server reachable** from the machine that runs igel-mcp:
    - TCP/IP enabled in SQL Server Configuration Manager > SQL Server Network Configuration (off by default on Express and Developer), port 1433 unless you changed it
    - the port open in the firewall of the SQL Server for that machine only, for example `New-NetFirewallRule -DisplayName "SQL Server for igel-mcp" -Direction Inbound -Protocol TCP -LocalPort 1433 -RemoteAddress <igel-mcp machine> -Action Allow`
-   - if the database must not be reachable over the network, run igel-mcp on the database server instead and connect through [server mode](server-mode.md)
+   - if the database must not be reachable over the network, run igel-mcp on the database server instead and connect through [server mode](../README.md#server-mode)
 6. **Settings:** on the machine that runs igel-mcp (where your AI app runs), create the settings file in PowerShell:
    ```powershell
    New-Item -ItemType Directory -Force "$env:APPDATA\igel-mcp" | Out-Null
@@ -65,12 +65,12 @@ ODBC Driver 18 encrypts by default (`Encrypt=yes`) and checks the server certifi
    ALTER ROLE mcp_reader SET default_transaction_read_only = on;
    ```
    Then lock the secret columns, and again after every UMS update: `igel-mcp sql postgres --schema rmlogin -o mcp_reader_lock.sql` writes the script, run it with `psql -d <umsdb> -v ON_ERROR_STOP=1 -f mcp_reader_lock.sql`.
-3. Allow the role in `pg_hba.conf` from the machine that runs igel-mcp only. The file is in the PostgreSQL data directory (`SHOW hba_file;` shows the path, on Windows and Linux). If PostgreSQL listens on localhost only (`listen_addresses`), either add the server's address there or run igel-mcp on the database server in [server mode](server-mode.md).
+3. Allow the role in `pg_hba.conf` from the machine that runs igel-mcp only. The file is in the PostgreSQL data directory (`SHOW hba_file;` shows the path, on Windows and Linux). If PostgreSQL listens on localhost only (`listen_addresses`), either add the server's address there or run igel-mcp on the database server in [server mode](../README.md#server-mode).
 4. Settings: as in [step 6 of the SQL Server setup](#setup-sql-server), with `IGEL_MCP_DB_TYPE=postgres` (the default) and the PostgreSQL host, database and schema, or let the setup wizard write them. Then `igel-mcp --env-file <file> --check`.
 
 ## Setup (embedded database)
 
-The embedded UMS database (Apache Derby) listens on `localhost:1528` of the UMS server only, so igel-mcp runs on that server. MCP clients on other machines reach it through [server mode](server-mode.md).
+The embedded UMS database (Apache Derby) listens on `localhost:1528` of the UMS server only, so igel-mcp runs on that server. MCP clients on other machines reach it through [server mode](../README.md#server-mode).
 
 1. Install igel-mcp on the UMS server: the [Windows ZIP or MSI](../README.md#install), or with Python `uv tool install "igel-mcp[derby] @ git+https://github.com/rmagasi/igel-mcp"`
 2. Create a read-only Derby user. `igel-mcp sql derby -o derby_mcp_reader.sql` writes the script, set the password in it, then run it once in Derby's `ij` tool as the UMS database user `rmlogin`. Java and the Derby tools ship with the UMS (the jar version follows the UMS release):

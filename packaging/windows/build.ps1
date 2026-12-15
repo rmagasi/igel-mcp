@@ -38,6 +38,10 @@ Set-Content -Path $notices -Value ($head + "`r`n" + (Get-Content "build\pip-lice
 if ((Get-Item $notices).Length -lt 20000) { throw "THIRD-PARTY-NOTICES.txt looks incomplete" }
 
 Copy-Item LICENSE, NOTICE, README.md dist\igel-mcp\
+# the README links to these pages and pictures
+New-Item -ItemType Directory -Force -Path dist\igel-mcp\docs\img | Out-Null
+Copy-Item docs\*.md dist\igel-mcp\docs\
+Copy-Item docs\img\* dist\igel-mcp\docs\img\
 $zip = "dist\igel-mcp-$version-windows-x64.zip"
 Compress-Archive -Path dist\igel-mcp -DestinationPath $zip -Force
 "built $exe ($version) and $zip"
