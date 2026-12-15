@@ -2,7 +2,7 @@
 
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
-Status: applied for once igel-mcp is public and v0.1.0 is released. Until then the Windows files are unsigned.
+Status: application sent to SignPath Foundation on 2026-12-15, waiting for their answer. Until it is accepted the Windows files are unsigned.
 
 ## What is signed
 
