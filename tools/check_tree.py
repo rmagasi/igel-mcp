@@ -60,10 +60,13 @@ def main() -> int:
             if PATTERN.search(line) and not any(a.search(line) for a in ALLOWED_LINES):
                 hits.append(f"{path.as_posix()}:{number}: {line.strip()[:120]}")
     # a picture nobody links to is a leftover: every file in docs/img is used in the README
+    # (as docs/img/name) or in a page under docs (as img/name)
     readme = Path("README.md").read_text("utf-8") if Path("README.md").is_file() else ""
+    pages = "\n".join(p.read_text("utf-8") for p in sorted(Path("docs").glob("*.md")))
     for path in files():
-        if path.as_posix().startswith("docs/img/") and path.as_posix() not in readme:
-            hits.append(f"{path.as_posix()}: not used in README.md")
+        name = path.as_posix()
+        if name.startswith("docs/img/") and name not in readme and f"({name[5:]})" not in pages:
+            hits.append(f"{name}: not used in README.md or docs/*.md")
     if hits:
         print("\n".join(hits))
         print(f"\n{len(hits)} line(s) name the lab or a real environment", file=sys.stderr)

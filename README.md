@@ -14,7 +14,7 @@ It reads the UMS database (PostgreSQL, SQL Server or the embedded database) and 
 | Your UMS | Where igel-mcp runs | Start with |
 |---|---|---|
 | Database on SQL Server or PostgreSQL, UMS on Windows or Linux | On your admin PC, next to your AI app | [Quick start](#quick-start) |
-| Embedded database (no external database), UMS on Windows or Linux | On the UMS server, as a service. The AI app on your PC connects over HTTPS | Windows: [Server mode](#server-mode) with the setup wizard. Linux: [Setup (embedded database)](#setup-embedded-database), then [Server mode](#server-mode) by hand |
+| Embedded database (no external database), UMS on Windows or Linux | On the UMS server, as a service. The AI app on your PC connects over HTTPS | Windows: [Server mode](docs/server-mode.md) with the setup wizard. Linux: [Setup (embedded database)](docs/setup-by-hand.md#setup-embedded-database), then [Server mode](docs/server-mode.md) by hand |
 | Any UMS with a Standard license or higher, no database access wanted | On your admin PC, IMI only | [Quick start](#quick-start), choose "No database, IMI only" |
 | Users who are not full UMS administrators | IMI only, each with their own UMS account | Permission-bound mode, see [Safety](#safety) |
 
@@ -26,7 +26,7 @@ The database gives the most detail (effective settings, apps, licenses, logins),
 |---|---|
 | UMS | IGEL UMS 12. The database tools work with every license. The IMI needs a license at **Standard or higher**, on the Essential tier every IMI request answers 403 |
 | UMS database | A read-only login that you create with the scripts in [`sql/`](sql/) or the setup wizard. SQL Server, PostgreSQL or the embedded database. Direct database access is not supported by IGEL, see [Safety](#safety) |
-| UMS account | For the IMI: a UMS administrator for igel-mcp with Browse and Read on Devices and Profiles, no global permissions, see [Setup (IMI)](#setup-imi) |
+| UMS account | For the IMI: a UMS administrator for igel-mcp with Browse and Read on Devices and Profiles, no global permissions, see [Setup (IMI)](docs/setup-by-hand.md#setup-imi) |
 | Network | Direct setup: the PC with igel-mcp reaches the database server and, for the IMI, the UMS web port (usually TCP 8443). Server mode: the admin PCs reach the UMS server on one HTTPS port (8765 by default), nothing else |
 | UMS certificate | Nothing to prepare. A certificate from an internal CA or a self-signed one is accepted in the setup wizard |
 | PC | Windows 11 or Windows Server 2025, x64, for the installer and the setup wizard. Administrator rights for the installation and for server mode. Linux and macOS: Python 3.10 or later, set up by hand |
@@ -45,14 +45,14 @@ For the most common case: a Windows admin PC with an AI app (Claude Desktop, Cha
 
      ![Setup wizard, first page: the own-risk notice, the data source and the switches for IMI and login history](docs/img/wizard-data-source.png)
 
-   - **Database:** if the Microsoft ODBC Driver 18 for SQL Server is missing, **Install driver** downloads it from Microsoft, checks it against the pinned version and installs it (Windows asks once for administrator rights). Then the server name as your PC reaches it, database and schema (UMS Administrator > Datasource, see [step 2 of the SQL Server setup](#setup-sql-server)). **Create read-only login** creates `mcp_reader` with a generated password if you have a SQL sysadmin account at hand. Otherwise your DBA runs the script from [step 3 of the SQL Server setup](#setup-sql-server) and gives you the password. **Test connection** checks it, Next needs a passing test.
-   - **IMI:** the UMS address with the web port, usually `https://<UMS server>:8443`, and a UMS account with Browse and Read on Devices and Profiles ([Setup (IMI)](#setup-imi), steps 1 and 2). **Check certificate** offers to trust an internal or self-signed UMS certificate, **Test IMI** checks the login.
-   - **AI apps:** the apps found on your PC are switched on. Each gets an entry named `igel`, other entries stay, and a backup of every file is made. See [Connect AI apps](#connect-ai-apps).
+   - **Database:** if the Microsoft ODBC Driver 18 for SQL Server is missing, **Install driver** downloads it from Microsoft, checks it against the pinned version and installs it (Windows asks once for administrator rights). Then the server name as your PC reaches it, database and schema (UMS Administrator > Datasource, see [step 2 of the SQL Server setup](docs/setup-by-hand.md#setup-sql-server)). **Create read-only login** creates `mcp_reader` with a generated password if you have a SQL sysadmin account at hand. Otherwise your DBA runs the script from [step 3 of the SQL Server setup](docs/setup-by-hand.md#setup-sql-server) and gives you the password. **Test connection** checks it, Next needs a passing test.
+   - **IMI:** the UMS address with the web port, usually `https://<UMS server>:8443`, and a UMS account with Browse and Read on Devices and Profiles ([Setup (IMI)](docs/setup-by-hand.md#setup-imi), steps 1 and 2). **Check certificate** offers to trust an internal or self-signed UMS certificate, **Test IMI** checks the login.
+   - **AI apps:** the apps found on your PC are switched on. Each gets an entry named `igel`, other entries stay, and a backup of every file is made. See [Connect AI apps](docs/ai-apps.md).
    - **Finish** writes the settings to `%APPDATA%\igel-mcp\igel-mcp.env` (addresses and names only) and the passwords to the Windows Credential Manager of your account.
 3. **Restart the AI app** completely (Claude Desktop: tray icon > Quit, then start it again).
 4. **Ask:** "How many devices does the UMS have, and how many are online?"
 
-Run the wizard again at any time to change a setting, it starts from your current values. Prefer to set it up by hand, or igel-mcp runs on Linux? The [setup sections](#setup-sql-server) below show every step.
+Run the wizard again at any time to change a setting, it starts from your current values. Prefer to set it up by hand, or igel-mcp runs on Linux? [Setup by hand](docs/setup-by-hand.md) shows every step.
 
 Add the [skill](#skill) to Claude as well, it teaches Claude which tool answers which question.
 
@@ -157,335 +157,18 @@ setup.exe and the MSI add the install folder to the system `PATH`, so `igel-mcp`
 
 Uninstall in Settings > Apps: the program goes, and with it what is useless without it: the Windows service and the firewall rule of server mode, and the `igel` entry in the AI apps of the user who uninstalls (a backup of each config file is kept). Your settings in `%APPDATA%\igel-mcp` and the passwords in the Credential Manager stay for a later reinstall. To remove those too, run `igel-mcp cleanup --data` before uninstalling, on a server `igel-mcp cleanup --data --server` as administrator, which also removes `%ProgramData%\igel-mcp`. Other users of the same PC keep their own entries and data, each runs `igel-mcp cleanup --data` once before the uninstall. The ODBC driver stays too, other software may use it.
 
-## Setup (SQL Server)
+## Documentation
 
-The setup wizard does steps 3, 4, 6, 7 and 8 for you ([quick start](#quick-start)). By hand:
+The README covers the start. The rest is in [`docs/`](docs/):
 
-1. **Install** igel-mcp ([Install](#install)) and the [Microsoft ODBC Driver 18 for SQL Server](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server) on the machine that runs igel-mcp (`igel-mcp odbc install` does it).
-2. **Find the database and schema** of the UMS: UMS Administrator > Datasource, fields **Schema** and **Database / SID**. On the UMS server, `umsadmin-cli db list` shows them too.
-
-   ![UMS Administrator, Datasource: the fields Schema and Database / SID](docs/img/ums-admin-datasource.png)
-3. **Write the script** with these names filled in (from the ZIP without `PATH`: `& "C:\Program Files\igel-mcp\igel-mcp.exe" sql ...`):
-   ```powershell
-   igel-mcp sql mssql --database umsdb --schema rmlogin -o mcp_reader.sql
-   ```
-   Give every installation of igel-mcp a login of its own with `--login`, for example `--login mcp_reader_pc01`: a new password on one PC then locks out no other, and the SQL Server log shows which installation connected. The setup wizard does that by itself and names the login after the computer (`mcp_reader_<computer name>`). Without `--login` the script uses the name `mcp_reader`.
-
-   Open `mcp_reader.sql` and replace `<choose a password>`. The login is created with `CHECK_POLICY = ON`, so the Windows password policy applies. Avoid `; ' " { } =` in the password, they break connection strings.
-4. **Run it as sysadmin**, for example on the database server in PowerShell with `sqlcmd -S localhost -E -C -i mcp_reader.sql` (`-E` signs in with your Windows account, `-C` accepts a self-signed SQL Server certificate), or open it in SQL Server Management Studio. The check at the end lists the locked columns: 59 rows with `DENY` on UMS 12.15.100. Delete the file afterwards, it holds the password.
-
-   The account needs the SQL Server role sysadmin: usually the account chosen during the SQL Server setup, or your DBA. Being a local Windows administrator is not enough, `Login failed for user '...'` means the account is no SQL sysadmin. If no sysadmin is left at all, Microsoft describes the way back in through single-user mode: [Connect to SQL Server when system administrators are locked out](https://learn.microsoft.com/sql/database-engine/configure-windows/connect-to-sql-server-when-system-administrators-are-locked-out).
-5. **Make SQL Server reachable** from the machine that runs igel-mcp:
-   - TCP/IP enabled in SQL Server Configuration Manager > SQL Server Network Configuration (off by default on Express and Developer), port 1433 unless you changed it
-   - the port open in the firewall of the SQL Server for that machine only, for example `New-NetFirewallRule -DisplayName "SQL Server for igel-mcp" -Direction Inbound -Protocol TCP -LocalPort 1433 -RemoteAddress <igel-mcp machine> -Action Allow`
-   - if the database must not be reachable over the network, run igel-mcp on the database server instead and connect through [server mode](#server-mode)
-6. **Settings:** on the machine that runs igel-mcp (where your AI app runs), create the settings file in PowerShell:
-   ```powershell
-   New-Item -ItemType Directory -Force "$env:APPDATA\igel-mcp" | Out-Null
-   notepad "$env:APPDATA\igel-mcp\igel-mcp.env"
-   ```
-   Answer "Yes" to create it, and add:
-   ```ini
-   # Replace every <...> with your own value
-   IGEL_MCP_DB_TYPE=mssql
-   IGEL_MCP_DB_HOST=<SQL Server name, as this machine reaches it>
-   IGEL_MCP_DB_NAME=<UMS database, for example umsdb>
-   IGEL_MCP_DB_USER=mcp_reader
-   # Only with a self-signed SQL Server certificate (lab, fresh install), remove the #:
-   # IGEL_MCP_DB_TRUST_SERVER_CERT=true
-   ```
-   Then store the password from step 3 in the Windows Credential Manager, not in the file: `igel-mcp secret set IGEL_MCP_DB_PASSWORD` asks for it without showing it.
-   - `IGEL_MCP_DB_HOST` is the SQL Server as seen from this machine, not the `localhost` the UMS Administrator shows (that is the UMS server's own view). A named instance is `host\instance`. The port is 1433 unless you set `IGEL_MCP_DB_PORT`.
-   - Replace every `<...>`, a value copied from the example ends in "cannot resolve" or "login failed".
-   - SQL Server with a self-signed certificate (a lab, a fresh install): remove the `#` before `IGEL_MCP_DB_TRUST_SERVER_CERT=true`, see the note below. Better: a certificate from a CA this machine trusts.
-   - In a domain, `IGEL_MCP_DB_AUTH=windows` signs in as the Windows account igel-mcp runs under instead of user and password (create the login `FROM WINDOWS`, see below).
-   - On Linux or macOS there is no secret store yet: put `IGEL_MCP_DB_PASSWORD=...` in the file and make it readable for your account only (`chmod 600`).
-7. **Test:** `igel-mcp --env-file "$env:APPDATA\igel-mcp\igel-mcp.env" --check` prints the UMS version and the device count. If not, see [Troubleshooting](#troubleshooting), the messages say which setting to check.
-8. **AI app:** add the `igel` entry as shown in [Connect AI apps](#connect-ai-apps), then restart the app.
-
-**After every UMS update**, renew the column locks, a UMS update can recreate tables: `igel-mcp sql mssql --database umsdb --schema rmlogin --deny-only -o deny.sql`, then run `deny.sql` the same way. For Windows authentication, create the login with `CREATE LOGIN [DOMAIN\account] FROM WINDOWS` instead and keep the rest of the script.
-
-ODBC Driver 18 encrypts by default (`Encrypt=yes`) and checks the server certificate ([Microsoft](https://learn.microsoft.com/sql/connect/odbc/major-version-differences)). With a self-signed certificate `IGEL_MCP_DB_TRUST_SERVER_CERT=true` skips the check, for a lab only, Microsoft warns against it in production. The UMS database needs compatibility level 130 or higher (SQL Server 2016 and later), igel-mcp uses `OPENJSON` for lists.
-
-## Setup (PostgreSQL)
-
-1. Install igel-mcp ([Install](#install)), with Python `uv tool install git+https://github.com/rmagasi/igel-mcp`
-2. Create a read-only role in the UMS database (example for schema `rmlogin`, run as the database owner or a superuser):
-   ```sql
-   CREATE ROLE mcp_reader LOGIN PASSWORD '...';
-   GRANT CONNECT ON DATABASE <umsdb> TO mcp_reader;
-   GRANT USAGE ON SCHEMA rmlogin TO mcp_reader;
-   GRANT SELECT ON ALL TABLES IN SCHEMA rmlogin TO mcp_reader;
-   ALTER DEFAULT PRIVILEGES FOR ROLE <ums owner> IN SCHEMA rmlogin GRANT SELECT ON TABLES TO mcp_reader;
-   ALTER ROLE mcp_reader SET default_transaction_read_only = on;
-   ```
-   Then lock the secret columns, and again after every UMS update: `igel-mcp sql postgres --schema rmlogin -o mcp_reader_lock.sql` writes the script, run it with `psql -d <umsdb> -v ON_ERROR_STOP=1 -f mcp_reader_lock.sql`.
-3. Allow the role in `pg_hba.conf` from the machine that runs igel-mcp only. The file is in the PostgreSQL data directory (`SHOW hba_file;` shows the path, on Windows and Linux). If PostgreSQL listens on localhost only (`listen_addresses`), either add the server's address there or run igel-mcp on the database server in [server mode](#server-mode).
-4. Settings: as in [step 6 of the SQL Server setup](#setup-sql-server), with `IGEL_MCP_DB_TYPE=postgres` (the default) and the PostgreSQL host, database and schema, or let the setup wizard write them. Then `igel-mcp --env-file <file> --check`.
-
-## Setup (embedded database)
-
-The embedded UMS database (Apache Derby) listens on `localhost:1528` of the UMS server only, so igel-mcp runs on that server. MCP clients on other machines reach it through [server mode](#server-mode).
-
-1. Install igel-mcp on the UMS server: the [Windows ZIP or MSI](#install), or with Python `uv tool install "igel-mcp[derby] @ git+https://github.com/rmagasi/igel-mcp"`
-2. Create a read-only Derby user. `igel-mcp sql derby -o derby_mcp_reader.sql` writes the script, set the password in it, then run it once in Derby's `ij` tool as the UMS database user `rmlogin`. Java and the Derby tools ship with the UMS (the jar version follows the UMS release):
-   ```powershell
-   $rm  = "C:\Program Files\IGEL\RemoteManager"
-   $lib = "$rm\rmguiserver\lib"
-   & "$rm\_jvm\bin\java.exe" -cp "$lib\derbyclient-10.17.1.0.jar;$lib\derbytools-10.17.1.0.jar;$lib\derbyshared-10.17.1.0.jar" org.apache.derby.tools.ij
-   ```
-   ```sql
-   CONNECT 'jdbc:derby://localhost:1528/rmdb;user=rmlogin;password=...';
-   RUN 'C:\path\to\derby_mcp_reader.sql';
-   ```
-   On Linux, as root (tested on Ubuntu 24.04):
-   ```bash
-   rm=/opt/IGEL/RemoteManager
-   lib=$rm/rmguiserver/lib
-   "$rm/_jvm/bin/java" -cp "$lib/derbyclient-10.17.1.0.jar:$lib/derbytools-10.17.1.0.jar:$lib/derbyshared-10.17.1.0.jar" org.apache.derby.tools.ij
-   ```
-   The `CONNECT` and `RUN` lines are the same, with a Linux path to the script. The change applies to new connections at once, no UMS restart needed.
-3. Set `IGEL_MCP_DB_TYPE=derby` and `IGEL_MCP_DB_USER=mcp_reader`, and put the password in an env file only Administrators (Linux: root and the run account) can read (`IGEL_MCP_ENV_FILE`). Host, port, database name, Java and the Derby driver are found automatically under the UMS installation (`C:\Program Files\IGEL\RemoteManager` or `/opt/IGEL/RemoteManager`). On Linux igel-mcp installs with Python, there is no package.
-4. Test: `igel-mcp --check`
-
-## Setup (IMI)
-
-The IGEL Management Interface (IMI) is the REST API of the UMS server. igel-mcp only reads through it (GET plus login and logout), and the UMS applies the permissions of the account it signs in with. The IMI needs a UMS license at Standard or higher.
-
-1. **Create a UMS administrator for igel-mcp:** in the UMS Web App under User Management > Users > Create, or in the UMS Console under System > Administrator accounts > New. A local user, for example `mcp-readonly`, with a long password of its own. Leave all global permissions unset, igel-mcp needs none of them ([IGEL: administrator accounts](https://kb.igel.com/en/how-to-start-with-igel/current/igel-ums-12-basic-configuration)).
-2. **Give it read access** to what it should see. In the UMS Console, right-click the **Devices** node > Access Control > Add the user > allow **Browse** and **Read**. Do the same on the **Profiles** node. Rights on a node apply to everything below it, so for a part of the fleet only, set them on that directory instead ([IGEL: access control](https://kb.igel.com/en/universal-management-suite/12.06.100/assigning-permissions)). Objects without Read answer "not found" or 403 over the IMI. Browse and Read on Devices and Profiles is enough for every IMI tool, the firmware list included (tested on UMS 12.15.100). If you use priority profiles, give Read on the **Priority Profiles** node too.
-3. **Find the IMI address:** the UMS server name from the web certificate, with the web port, usually 8443, for example `https://ums01.example.local:8443`. Open it in a browser on the igel-mcp machine: if the browser shows no certificate warning, step 4 is not needed.
-4. **Trust the web certificate** if it comes from an internal CA or is self-signed. The setup wizard does it with **Check certificate**. By hand: export the root certificate as PEM (in the browser: certificate > certification path > root > Base-64 export), save it next to the settings file as `%APPDATA%\igel-mcp\ums-web-ca.pem`, and point `IGEL_MCP_IMI_CA_FILE` to it.
-5. **Settings:** the setup wizard writes them on its IMI page. By hand, open the settings file from the database setup, `notepad "$env:APPDATA\igel-mcp\igel-mcp.env"`, and add these lines below the database settings. If you use the IMI only, create the file as in [step 6 of the SQL Server setup](#setup-sql-server) with just these lines:
-   ```ini
-   # Replace every <...> with your own value
-   IGEL_MCP_IMI_URL=https://<UMS server>:8443
-   IGEL_MCP_IMI_USER=mcp-readonly
-   # Only with a certificate from an internal CA or a self-signed one, remove the #:
-   # IGEL_MCP_IMI_CA_FILE=C:\Users\<you>\AppData\Roaming\igel-mcp\ums-web-ca.pem
-   ```
-   and store the password from step 1: `igel-mcp secret set IGEL_MCP_IMI_PASSWORD`.
-6. **Test:** `igel-mcp --env-file "$env:APPDATA\igel-mcp\igel-mcp.env" --check` now also prints `IMI at ... answers, logged in as mcp-readonly` with the device and firmware counts.
-7. **Check in your AI app:** igel-mcp reads the settings only when it starts, so restart the app completely (Claude Desktop: tray icon > Quit). Then ask in a new chat "Is <device name> reachable right now?". The answer comes from `imi_device_online`, the UMS contacts the device live, so it shows that the IMI works from the app too.
-
-For people who are not full UMS administrators, use [permission-bound mode](#safety) instead: no shared account, everyone signs in with their own UMS account.
-
-## Connect AI apps
-
-The setup wizard adds igel-mcp to these apps on its AI apps page, with a backup of each file. For an [igel-mcp server](#server-mode), the entry gets `connect` as the last argument. By hand, add the entry below to the app's file, keep the other entries, and restart the app. The paths are the defaults of setup.exe and the wizard, adjust them to yours (a Python install: `(Get-Command igel-mcp).Source` shows the program).
-
-| App | File | Works in |
-|---|---|---|
-| Claude Desktop | Depends on the version and how it was installed. Current MSIX installs (claude.ai, Store, WinGet): `%LOCALAPPDATA%\Claude-Data\claude_<id>\claude_desktop_config.json`. Older MSIX installs: `%LOCALAPPDATA%\Packages\Claude_<id>\LocalCache\Roaming\Claude\claude_desktop_config.json`. Classic installs: `%APPDATA%\Claude\claude_desktop_config.json`. The wizard writes the entry into every one of these whose folder exists. "Edit Config" in Claude may open the wrong file ([issue](https://github.com/anthropics/claude-code/issues/26073)) | Claude Desktop |
-| ChatGPT | `%USERPROFILE%\.codex\config.toml` | ChatGPT desktop app, Codex CLI and the Codex IDE extension, they share this file ([OpenAI](https://developers.openai.com/codex/mcp)) |
-| GitHub Copilot | `%USERPROFILE%\.copilot\mcp-config.json` | Copilot CLI and VS Code agent mode ([GitHub](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers), [VS Code](https://code.visualstudio.com/docs/agent-customization/mcp-servers)) |
-| Gemini CLI | `%USERPROFILE%\.gemini\settings.json` | Gemini CLI ([Google](https://www.geminicli.com/docs/tools/mcp-server)), not the Gemini web or phone app |
-
-Claude Desktop and Gemini CLI, under `mcpServers` (with other servers in the file, add only the `"igel": { ... }` block, with a comma between the entries):
-
-```json
-{
-  "mcpServers": {
-    "igel": {
-      "command": "C:\\Program Files\\igel-mcp\\igel-mcp.exe",
-      "args": ["--env-file", "C:\\Users\\<you>\\AppData\\Roaming\\igel-mcp\\igel-mcp.env"]
-    }
-  }
-}
-```
-
-GitHub Copilot, the same under `mcpServers` with two more fields:
-
-```json
-"igel": {
-  "type": "local",
-  "command": "C:\\Program Files\\igel-mcp\\igel-mcp.exe",
-  "args": ["--env-file", "C:\\Users\\<you>\\AppData\\Roaming\\igel-mcp\\igel-mcp.env"],
-  "tools": ["*"]
-}
-```
-
-ChatGPT, a table in the TOML file. Use single quotes: in double quotes a single backslash (`C:\Users`) is invalid TOML and the ChatGPT app stops at its loading screen.
-
-```toml
-[mcp_servers.igel]
-command = 'C:\Program Files\igel-mcp\igel-mcp.exe'
-args = ['--env-file', 'C:\Users\<you>\AppData\Roaming\igel-mcp\igel-mcp.env']
-```
-
-The Copilot app in Windows and Microsoft 365 Copilot cannot start a local MCP server, they are not supported.
-
-## Server mode
-
-For a UMS whose database is only reachable on the UMS server (the embedded database, or a database firewalled to the UMS), igel-mcp runs there and MCP clients connect over HTTPS. Opt-in, it adds a listening port on the UMS server.
-
-### With the setup wizard (Windows)
-
-On the UMS server:
-
-1. Run `igel-mcp-<version>-setup.exe` there and start the wizard (Launch, or "Configure igel-mcp" in the Start menu). It sees the UMS and asks who uses igel-mcp: choose **AI apps on other PCs**, then **Next (as administrator)** (the service, `%ProgramData%\igel-mcp` and the firewall rule need it).
-
-   ![Setup wizard on the UMS server: server mode chosen](docs/img/wizard-server-role.png)
-
-2. **Database:** the values come from the UMS itself (`umsadmin-cli db show` of the active data source). For the embedded database, **Create read-only user** connects once as `rmlogin` and creates `mcp_reader` with read-only access, the `rmlogin` password is not stored. For SQL Server, **Create read-only login** works as in the [quick start](#quick-start). The IMI is optional, as on a PC.
-
-   ![Setup wizard, database page with the values taken from the UMS](docs/img/wizard-server-database.png)
-
-3. **Certificate:** a PFX file from your CA, or a self-signed certificate for a lab (the clients then get its public part with their client file). **Address for clients** is the name the admin PCs use, it must be in the certificate.
-4. **Clients:** one per admin PC or person. Each gets a token and a **client file** (`<name>.igelmcp`) with the address, the token and, for a self-signed certificate, its public part. The token in the file is encrypted (scrypt, AES-256-GCM) with a **passphrase** that the wizard makes and shows once when you save the file. Copy the file to the admin PC and give the admin the passphrase on another way, for example by phone or chat, never in the same mail. **Own UMS account** makes the client permission-bound (IMI only, under that person's UMS account). The server keeps only a hash of each token, **Remove** locks a client out.
-
-   ![Setup wizard, clients page: one client and the fields for a new one](docs/img/wizard-server-clients.png)
-
-5. **Port and firewall:** port 8765 unless you choose another, and the addresses of the admin PCs. The wizard creates the firewall rule "igel-mcp server mode" for these addresses only, never for everyone.
-
-   ![Setup wizard, port and firewall page](docs/img/wizard-server-network.png)
-
-6. **Finish** writes `%ProgramData%\igel-mcp\config\server.env`, puts the passwords in the encrypted machine store, installs or restarts the service `igel-mcp` and tests it with a temporary token, which is removed afterwards.
-
-Run the wizard again as administrator to add or remove clients, or to change the certificate or the port.
-
-On each admin PC: run setup.exe, then double-click the client file. The wizard opens with the file loaded: tick the risk box, **Next**, enter the **passphrase**, **Import**, then **Test connection**. Finish puts the token (and for a permission-bound client your UMS password) in the Credential Manager, deletes the client file and adds `igel-mcp --env-file <settings file> connect` to the AI apps you pick.
-
-| First page | Client file read | AI apps |
-|---|---|---|
-| ![Setup wizard on an admin PC: data from an igel-mcp server](docs/img/wizard-client-data-source.png) | ![Setup wizard, the client file is read and the server address filled in](docs/img/wizard-client-file.png) | ![Setup wizard, AI apps page](docs/img/wizard-ai-apps.png) |
-
-Without the wizard window, for scripts and software deployment:
-
-```powershell
-# as the user who will use igel-mcp, not as SYSTEM. Asks for the passphrase without showing it.
-igel-mcp client import C:\path\pc1.igelmcp --accept-risk --apps claude
-```
-
-The command tests the connection, stores the token in the Credential Manager of that user, writes the settings, registers igel-mcp in the AI apps and deletes the file. Exit code 0 means done, 1 means nothing was changed. In a terminal the command asks for the passphrase. For an unattended run it is read from `IGEL_MCP_CLIENT_PASSPHRASE` or from stdin with `--passphrase-stdin`. It is never an argument, because arguments show up in process lists and deployment logs. Each client has its own token, so a rollout needs one file and passphrase per PC or person.
-
-`igel-mcp-setup.exe ClientFile="C:\path\pc1.igelmcp"` starts the wizard at the end of the installation with that file loaded. Without the parameter everything works as before.
-
-### By hand (Windows and Linux)
-
-1. A TLS certificate for the server name (PEM, chain plus key). Without one igel-mcp only listens on 127.0.0.1.
-2. A token per client: `igel-mcp token new <client>` prints the token for the client and a `name:hash` entry for the server. The server keeps only the hash, remove the entry to revoke a client. For a permission-bound client create the token with `--imi`. That client sends its own UMS account with every request (`IGEL_MCP_CONNECT_UMS_USER` and `IGEL_MCP_CONNECT_UMS_PASSWORD` in its env file), the server stores no personal passwords.
-3. A settings file readable by Administrators, SYSTEM and the run account only: database settings plus `IGEL_MCP_HTTP_*` (table below).
-4. Run it as a Windows service: `igel-mcp.exe service install --start` registers the service `igel-mcp` (account `NT SERVICE\igel-mcp`, delayed automatic start, restart on failure) and creates `%ProgramData%\igel-mcp` with `config\server.env`, `tls` and `logs`, readable by Administrators, SYSTEM and the service only. `service status|stop|start|remove` manage it. The service needs the packaged igel-mcp.exe (Install on Windows), a Python install runs server mode in the foreground with `igel-mcp --env-file <file> serve`.
-   On Linux run it as a systemd service under its own account (tested on Ubuntu 24.04 with the embedded database, including a reboot). Install uv and igel-mcp for all users as root, so the service account can run it:
-   ```bash
-   curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh
-   export UV_TOOL_DIR=/opt/igel-mcp/tools UV_TOOL_BIN_DIR=/usr/local/bin UV_PYTHON_INSTALL_DIR=/opt/igel-mcp/python
-   uv tool install "igel-mcp[derby] @ git+https://github.com/rmagasi/igel-mcp"
-   useradd --system --no-create-home --shell /usr/sbin/nologin igel-mcp
-   install -d -m 750 -o root -g igel-mcp /etc/igel-mcp
-   install -m 640 -o root -g igel-mcp server.env /etc/igel-mcp/server.env
-   ```
-   ```ini
-   # /etc/systemd/system/igel-mcp.service
-   [Unit]
-   Description=igel-mcp read-only MCP server for IGEL UMS
-   After=network-online.target
-   Wants=network-online.target
-
-   [Service]
-   User=igel-mcp
-   Group=igel-mcp
-   ExecStart=/usr/local/bin/igel-mcp --env-file /etc/igel-mcp/server.env serve
-   Restart=on-failure
-   NoNewPrivileges=yes
-   ProtectSystem=strict
-   ProtectHome=yes
-   PrivateTmp=yes
-   LogsDirectory=igel-mcp
-
-   [Install]
-   WantedBy=multi-user.target
-   ```
-   Put the certificate and key under `/etc/igel-mcp` too (key `640`, group `igel-mcp`), set `IGEL_MCP_HTTP_LOG=/var/log/igel-mcp/server.log`, then `systemctl daemon-reload` and `systemctl enable --now igel-mcp`.
-5. Open the port in the firewall (Windows firewall, or `firewalld`/`ufw` on Linux) for the admin workstations only.
-6. On the workstation: a settings file with `IGEL_MCP_CONNECT_URL=https://<server>:8765/mcp` and, for a private CA, `IGEL_MCP_CONNECT_CA_FILE`, the token in the Credential Manager with `igel-mcp secret set IGEL_MCP_CONNECT_TOKEN` (Linux and macOS: `IGEL_MCP_CONNECT_TOKEN` in the file, `chmod 600`). The AI app entry is the one from [Connect AI apps](#connect-ai-apps) with `connect` after the settings file:
-
-   ```json
-   "igel": {
-     "command": "C:\\Program Files\\igel-mcp\\igel-mcp.exe",
-     "args": ["--env-file", "C:\\Users\\<you>\\AppData\\Roaming\\igel-mcp\\igel-mcp.env", "connect"]
-   }
-   ```
-
-Every request without a valid token gets a 401 before it reaches MCP. The Host header must be one of `IGEL_MCP_HTTP_NAMES`. The log has one line per call (client, tool, outcome, duration) and never the arguments or results.
-
-## Troubleshooting
-
-`igel-mcp --check` tests the configured database and IMI and prints what went wrong. The messages name the setting to check, the most common ones:
-
-| Message starts with | What to do |
+| Topic | What is in it |
 |---|---|
-| `the database refused the login` / `SQL Server refused the login` | User or password wrong. On SQL Server also check that the login may open the database (`IGEL_MCP_DB_NAME`) |
-| `PostgreSQL does not let ... connect from this machine` | Add a `pg_hba.conf` line for `mcp_reader` from this machine on the database server |
-| `no answer from host:port` | Host or port wrong, or a firewall in between. SQL Server must accept TCP connections |
-| `the ODBC driver ... is not installed` | `igel-mcp odbc install`, or Install driver in the setup wizard, or install the Microsoft ODBC Driver 18 for SQL Server yourself |
-| `the SQL Server certificate is not trusted` / `the UMS web certificate is not trusted` | Give the server a certificate from a CA this machine trusts. For the IMI point `IGEL_MCP_IMI_CA_FILE` to the CA |
-| `IMI login refused` | `IGEL_MCP_IMI_USER` or `IGEL_MCP_IMI_PASSWORD` wrong |
-| `no answer from <host>:<port>` (IMI) | Host or port in `IGEL_MCP_IMI_URL` wrong (the UMS web port, usually 8443), or a firewall in between |
-| `accepted the connection but did not answer` | The UMS server is busy or still starting (up to a few minutes after a restart). Try again, or raise `IGEL_MCP_IMI_TIMEOUT_S` |
-| `IMI refused (403): the UMS license` | The IMI needs a UMS license at Standard or higher |
-| `igel-mcp server ... not reachable` | The server's firewall rule allows only the listed admin PCs. Run the wizard on the server as administrator and add this PC's address, then check that the `igel-mcp` service is running |
-| `the igel-mcp server refused the request` | The client token is wrong or was removed on the server. Get a new client file from the server's wizard and import it again |
-| `wrong passphrase, or the client file was changed` | The passphrase does not match the client file, or address, name or mode in the file were edited. Dashes, blanks and upper or lower case do not matter. If the passphrase is lost, remove the client in the server's wizard and add it again |
-| `permission denied ... secret columns are locked` | Intended, keys and passwords cannot be read |
-| `Only the first 200 rows are shown` | Filter the question, or ask for a total |
-| The AI app shows no igel tools | Run the command from its entry with `--check` in PowerShell, then restart the app completely (Claude Desktop: tray icon > Quit). ChatGPT stuck on its loading screen: a broken `config.toml`, see [Connect AI apps](#connect-ai-apps) |
-
-## Configuration
-
-Settings come from environment variables or from an env file (`--env-file` or `IGEL_MCP_ENV_FILE`) with `KEY=value` lines.
-
-**Passwords and tokens on Windows** belong in the secret store, not in the env file: the Windows Credential Manager of your account, or for the Windows service an encrypted file only the service and administrators can read. igel-mcp looks there for every secret setting the environment and the env file do not set.
-
-```powershell
-igel-mcp secret set IGEL_MCP_DB_PASSWORD                              # asks without echo
-igel-mcp --env-file "$HOME\igel-mcp.env" secret import               # moves passwords out of an older env file
-igel-mcp secret list                                                  # names only, never values
-igel-mcp secret set IGEL_MCP_DB_PASSWORD --machine                    # for the Windows service (as administrator)
-```
-
-`--check` warns when a password still sits in plain text in the env file. On Linux and macOS there is no store yet: keep the env file readable only for the account that runs igel-mcp (`chmod 600`).
-
-| Variable | Default | Meaning |
-|---|---|---|
-| `IGEL_MCP_DB_HOST` | | Database server, required for PostgreSQL and SQL Server (`host\instance` for a named instance). Derby: `localhost` |
-| `IGEL_MCP_DB_PORT` | `5432` | SQL Server: `1433`, Derby: `1528` |
-| `IGEL_MCP_DB_NAME` | | Database name, required for PostgreSQL and SQL Server. Derby: `rmdb` |
-| `IGEL_MCP_DB_USER` | | The read-only role, required (not with Windows authentication) |
-| `IGEL_MCP_DB_PASSWORD` | | Required (not with Windows authentication), never commit it |
-| `IGEL_MCP_SECRET_STORE` | `user` on Windows, else `none` | Where secrets are looked up: `user` (Credential Manager), `machine` (encrypted file of the Windows service, its default), `none` |
-| `IGEL_MCP_ENV_FILE` | | Optional path to a file with `KEY=value` lines, read as plain text. Keeps the password out of the MCP client config, variables set directly win |
-| `IGEL_MCP_DB_SCHEMA` | `rmlogin` | UMS schema |
-| `IGEL_MCP_DB_TYPE` | `postgres` | `postgres`, `mssql` or `derby` (embedded database) |
-| `IGEL_MCP_DB_SSLMODE` | `prefer` | PostgreSQL sslmode |
-| `IGEL_MCP_DB_AUTH` | `sql` | SQL Server: `sql` (login and password) or `windows` (the account igel-mcp runs under) |
-| `IGEL_MCP_DB_ENCRYPT` | `yes` | SQL Server: `yes`, `no` or `strict` (TDS 8.0) |
-| `IGEL_MCP_DB_TRUST_SERVER_CERT` | `false` | SQL Server: accept the server certificate without checking it, lab only |
-| `IGEL_MCP_ODBC_DRIVER` | `ODBC Driver 18 for SQL Server` | SQL Server: ODBC driver name |
-| `IGEL_MCP_MAX_ROWS` | `200` | Row cap per query (1 to 5000) |
-| `IGEL_MCP_ENABLE_TOOLS` | | Tools to switch on that are off by default, comma separated: `ums_login_history`, `imi_login_history` (personal data) |
-| `IGEL_MCP_DISABLE_TOOLS` | | Tools to switch off, comma separated |
-| `IGEL_MCP_SCHEMA_CHECK` | `warn` | What the database tools do on a UMS schema version igel-mcp was not tested with: `warn` adds a note to every answer, `strict` refuses, `off` skips the check and also lets tables and columns through that igel-mcp does not know. Tested: schema 12.15 (UMS 12.15.100) |
-| `IGEL_MCP_STATEMENT_TIMEOUT_MS` | `15000` | Statement timeout |
-| `IGEL_MCP_JAVA_HOME` | | Derby only. Default: the Java of the UMS (`_jvm`), then `JAVA_HOME` |
-| `IGEL_MCP_IMI_URL` | | UMS address with port 8443, https only |
-| `IGEL_MCP_IMI_USER` | | UMS administrator for igel-mcp. Optional on a server whose IMI clients all send their own account |
-| `IGEL_MCP_IMI_PASSWORD` | | Never commit it |
-| `IGEL_MCP_IMI_CA_FILE` | | CA certificate (PEM) when the UMS certificate is not publicly trusted |
-| `IGEL_MCP_IMI_TIMEOUT_S` | `30` | Timeout per IMI request |
-| `IGEL_MCP_DERBY_CLASSPATH` | | Derby only. Default: `derbyclient` and `derbyshared` from the UMS (`rmguiserver\lib`) |
-| `IGEL_MCP_HTTP_HOST` | `127.0.0.1` | Server mode: address to listen on |
-| `IGEL_MCP_HTTP_PORT` | `8765` | Server mode: port |
-| `IGEL_MCP_HTTP_CERT`, `IGEL_MCP_HTTP_KEY` | | Server mode: TLS certificate chain and key (PEM), required off loopback |
-| `IGEL_MCP_HTTP_NAMES` | the listen address | Server mode: allowed Host names, comma separated |
-| `IGEL_MCP_HTTP_TOKENS` | | Server mode: `name:hash` entries from `igel-mcp token new`, comma separated, required. An entry can end with `:until=YYYY-MM-DD` (`igel-mcp token new <client> --days N`), the token is refused from the day after |
-| `IGEL_MCP_HTTP_LOG` | stderr | Server mode: log file |
-| `IGEL_MCP_CONNECT_URL` | | Connect: server URL, if not given on the command line |
-| `IGEL_MCP_CONNECT_TOKEN` | | Connect: the client token, never commit it |
-| `IGEL_MCP_CONNECT_CA_FILE` | | Connect: CA certificate (PEM) for a private CA |
-| `IGEL_MCP_CONNECT_UMS_USER`, `IGEL_MCP_CONNECT_UMS_PASSWORD` | | Connect: the person's own UMS account, required for a permission-bound client token, never commit it |
-| `IGEL_MCP_MODE` | `full` | `full` (database and IMI) or `imi` (permission-bound: IMI tools only) |
+| [Setup by hand](docs/setup-by-hand.md) | Every step without the wizard: SQL Server, PostgreSQL, the embedded database, the IMI, Linux |
+| [Connect AI apps](docs/ai-apps.md) | The entry for Claude Desktop, ChatGPT, GitHub Copilot and Gemini CLI, and where each app keeps its file |
+| [Server mode](docs/server-mode.md) | igel-mcp as a service on the UMS server, clients over HTTPS, client files, with the wizard or by hand |
+| [Configuration](docs/configuration.md) | Every setting of the env file |
+| [Troubleshooting](docs/troubleshooting.md) | Messages you may see and what to do |
+| [Code signing policy](docs/code-signing-policy.md) | Which files are signed, by whom, and the privacy statement |
 
 ## Tested with
 
