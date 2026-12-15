@@ -11,6 +11,8 @@ It reads the UMS database (PostgreSQL, SQL Server or the embedded database) and 
 
 ## Which setup fits
 
+Decide this first. igel-mcp runs in one of two places: on your admin PC next to the AI app, or on the UMS server in [server mode](#server-mode). Where your UMS keeps its database decides which one you need:
+
 | Your UMS | Where igel-mcp runs | Start with |
 |---|---|---|
 | Database on SQL Server or PostgreSQL, UMS on Windows or Linux | On your admin PC, next to your AI app | [Quick start](#quick-start) |
@@ -36,6 +38,9 @@ The database gives the most detail (effective settings, apps, licenses, logins),
 Nothing is installed on the devices. On the UMS server something is installed only in server mode.
 
 ## Quick start
+
+> [!NOTE]
+> This quick start sets up igel-mcp on your admin PC. If your UMS uses the embedded database, or its database can only be reached from the UMS server itself, you need [server mode](#server-mode) instead: igel-mcp then runs on the UMS server and your PC connects to it.
 
 For the most common case: a Windows admin PC with an AI app (Claude Desktop, ChatGPT, GitHub Copilot or Gemini CLI), the UMS on SQL Server. Setup takes about ten minutes, no config file to edit.
 
