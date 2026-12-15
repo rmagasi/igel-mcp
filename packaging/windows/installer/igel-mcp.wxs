@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  igel-mcp.msi: per-machine, x64. Built by ../build-installer.ps1 with
+  -d Version=<x.y.z.build> -d AppDir=<PyInstaller folder> -d LicenseRtf=<file>.
+  Silent: msiexec /i igel-mcp.msi /qn INSTALLFOLDER="D:\Tools\igel-mcp"
+  Uninstall removes the service, the firewall rule and the AI app entries, see the end of this file.
+  Settings (%APPDATA%\igel-mcp) and stored passwords stay on uninstall.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="igel-mcp" Manufacturer="Robert Magasi" Version="$(var.Version)"
+           UpgradeCode="6ECE5E6D-F895-4301-899A-C2D98174B4D9" Scope="perMachine" Language="1033">
+    <SummaryInformation Description="Read-only MCP server for IGEL UMS" />
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of igel-mcp is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="igel_mcp.ico" SourceFile="$(var.BrandDir)\igel-mcp.ico" />
+    <Property Id="ARPPRODUCTICON" Value="igel_mcp.ico" />
+    <WixVariable Id="WixUIBannerBmp" Value="$(var.BrandDir)\wix-banner.bmp" />
+    <WixVariable Id="WixUIDialogBmp" Value="$(var.BrandDir)\wix-dialog.bmp" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/rmagasi/igel-mcp" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/rmagasi/igel-mcp#readme" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="igel-mcp" />
+    </StandardDirectory>
+
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.LicenseRtf)" />
+
+    <Feature Id="Main" Title="igel-mcp" AllowAbsent="no">
+      <Files Directory="INSTALLFOLDER" Include="$(var.AppDir)\**" />
+
+      <!-- igel-mcp on the PATH, so "igel-mcp check" style commands work in any terminal -->
+      <Component Id="PathEntry" Directory="INSTALLFOLDER" Guid="3B0A6A6E-58E4-4E9F-9C45-1D2F4C1F7A10">
+        <Environment Id="PathAppend" Name="PATH" Value="[INSTALLFOLDER]" Action="set" Part="last"
+                     System="yes" Permanent="no" />
+        <RegistryValue Root="HKLM" Key="Software\igel-mcp" Name="InstallFolder" Type="string"
+                       Value="[INSTALLFOLDER]" KeyPath="yes" />
+      </Component>
+
+      <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder" Guid="8F6C2B1D-0D4E-4C7A-B3E2-6A9D5E4F1C22">
+        <Shortcut Id="ConfigureShortcut" Icon="igel_mcp.ico" Name="Configure igel-mcp" Description="Set up igel-mcp for Claude Desktop"
+                  Target="[INSTALLFOLDER]igel-mcp-configure.exe" WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKLM" Key="Software\igel-mcp" Name="StartMenuShortcut" Type="integer"
+                       Value="1" KeyPath="yes" />
+      </Component>
+
+      <!-- a double-click on a client file (.igelmcp) opens the wizard on the import page -->
+      <Component Id="ClientFileType" Directory="INSTALLFOLDER" Guid="5D2E9A47-3C61-4B8F-9E0A-7F1B6C2D8E33">
+        <RegistryValue Root="HKLM" Key="Software\igel-mcp" Name="ClientFileType" Type="integer"
+                       Value="1" KeyPath="yes" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\.igelmcp" Type="string" Value="igelmcp.clientfile" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\igelmcp.clientfile" Type="string"
+                       Value="igel-mcp client file" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\igelmcp.clientfile\DefaultIcon" Type="string"
+                       Value="&quot;[INSTALLFOLDER]igel-mcp-configure.exe&quot;,0" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\igelmcp.clientfile\shell\open" Type="string"
+                       Value="Import into igel-mcp" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\igelmcp.clientfile\shell\open\command" Type="string"
+                       Value="&quot;[INSTALLFOLDER]igel-mcp-configure.exe&quot; &quot;%1&quot;" />
+      </Component>
+    </Feature>
+
+    <!-- Uninstall (not an upgrade): the Windows service and firewall rule of server mode, and the igel
+         entry in the AI apps of the user who uninstalls, are useless without the program and are removed.
+         Settings, stored passwords and logs stay, "igel-mcp cleanup" removes them on request.
+         igel-mcp-configure.exe has no console, so no window flashes up. Never fails the uninstall. -->
+    <CustomAction Id="CleanupServer" Directory="INSTALLFOLDER" Execute="deferred" Impersonate="no" Return="ignore"
+                  ExeCommand="&quot;[INSTALLFOLDER]igel-mcp-configure.exe&quot; --cleanup-server" />
+    <CustomAction Id="CleanupApps" Directory="INSTALLFOLDER" Execute="deferred" Impersonate="yes" Return="ignore"
+                  ExeCommand="&quot;[INSTALLFOLDER]igel-mcp-configure.exe&quot; --cleanup-apps" />
+    <InstallExecuteSequence>
+      <Custom Action="CleanupServer" Before="RemoveFiles"
+              Condition="(REMOVE=&quot;ALL&quot;) AND (NOT UPGRADINGPRODUCTCODE)" />
+      <Custom Action="CleanupApps" After="CleanupServer"
+              Condition="(REMOVE=&quot;ALL&quot;) AND (NOT UPGRADINGPRODUCTCODE)" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>

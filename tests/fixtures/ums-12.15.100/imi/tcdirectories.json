@@ -1,0 +1,26 @@
+[
+ {
+  "id": "92",
+  "name": "Lab",
+  "parentID": "-1",
+  "movedToBin": false,
+  "objectType": "tcdirectory",
+  "links": []
+ },
+ {
+  "id": "93",
+  "name": "Office",
+  "parentID": "92",
+  "movedToBin": false,
+  "objectType": "tcdirectory",
+  "links": []
+ },
+ {
+  "id": "94",
+  "name": "Test",
+  "parentID": "92",
+  "movedToBin": false,
+  "objectType": "tcdirectory",
+  "links": []
+ }
+]

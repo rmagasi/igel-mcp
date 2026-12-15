@@ -1,0 +1,48 @@
+[
+ {
+  "DirectoryChildren": [
+   {
+    "objectType": "tcdirectory",
+    "id": "93"
+   },
+   {
+    "objectType": "tcdirectory",
+    "id": "94"
+   }
+  ],
+  "id": "92",
+  "name": "Lab",
+  "parentID": "-1",
+  "movedToBin": false,
+  "objectType": "tcdirectory",
+  "links": []
+ },
+ {
+  "DirectoryChildren": [
+   {
+    "objectType": "tc",
+    "id": "91"
+   }
+  ],
+  "id": "93",
+  "name": "Office",
+  "parentID": "92",
+  "movedToBin": false,
+  "objectType": "tcdirectory",
+  "links": []
+ },
+ {
+  "DirectoryChildren": [
+   {
+    "objectType": "tc",
+    "id": "96"
+   }
+  ],
+  "id": "94",
+  "name": "Test",
+  "parentID": "92",
+  "movedToBin": false,
+  "objectType": "tcdirectory",
+  "links": []
+ }
+]

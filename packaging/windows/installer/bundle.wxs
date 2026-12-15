@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  igel-mcp-setup.exe: installs igel-mcp.msi and offers to start the setup
+  wizard. The license terms (own-risk notice and Apache 2.0) are shown inside
+  the window, no link, works offline. The ODBC driver for SQL Server is not
+  part of setup: the wizard installs it when SQL Server is chosen.
+  Built by ../build-installer.ps1.
+  Silent: igel-mcp-setup.exe /quiet InstallFolder="D:\Tools\igel-mcp"
+  With a client file: igel-mcp-setup.exe ClientFile="C:\path\pc1.igelmcp"
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal">
+  <Bundle Name="igel-mcp" Manufacturer="Robert Magasi" Version="$(var.Version)"
+          UpgradeCode="D48D584D-7B27-4B11-A4BC-7B6B35A8E3B0"
+          IconSourceFile="$(var.BrandDir)\igel-mcp.ico"
+          AboutUrl="https://github.com/rmagasi/igel-mcp" HelpUrl="https://github.com/rmagasi/igel-mcp#readme">
+    <BootstrapperApplication>
+      <!-- the wizard starts unelevated, as the user: settings and passwords are per user -->
+      <bal:WixStandardBootstrapperApplication Theme="rtfLargeLicense"
+          LicenseFile="$(var.LicenseRtf)"
+          LogoFile="$(var.BrandDir)\igel-mcp-64.png"
+          LaunchTarget="[InstallFolder]\igel-mcp-configure.exe"
+          LaunchArguments="&quot;[ClientFile]&quot;" />
+    </BootstrapperApplication>
+
+    <Variable Name="InstallFolder" Type="formatted" Value="[ProgramFiles64Folder]igel-mcp" bal:Overridable="yes" />
+    <!-- optional: igel-mcp-setup.exe ClientFile="C:\path\pc1.igelmcp" starts the wizard with that client
+         file loaded. Empty by default, the wizard then starts as always. -->
+    <Variable Name="ClientFile" Type="string" Value="" bal:Overridable="yes" />
+
+
+    <Chain>
+      <MsiPackage Id="IgelMcp" SourceFile="$(var.Msi)" Vital="yes">
+        <MsiProperty Name="INSTALLFOLDER" Value="[InstallFolder]" />
+      </MsiPackage>
+    </Chain>
+  </Bundle>
+</Wix>

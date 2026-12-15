@@ -1,0 +1,57 @@
+[
+ {
+  "firmwareID": "0",
+  "isMasterProfile": false,
+  "overridesSessions": false,
+  "id": "99",
+  "name": "Test-Direct",
+  "parentID": "-2",
+  "movedToBin": false,
+  "objectType": "profile",
+  "links": []
+ },
+ {
+  "firmwareID": "0",
+  "isMasterProfile": false,
+  "overridesSessions": false,
+  "id": "101",
+  "name": "Test-Tie-2",
+  "parentID": "-2",
+  "movedToBin": false,
+  "objectType": "profile",
+  "links": []
+ },
+ {
+  "firmwareID": "0",
+  "isMasterProfile": false,
+  "overridesSessions": false,
+  "id": "95",
+  "name": "Base",
+  "parentID": "-2",
+  "movedToBin": false,
+  "objectType": "profile",
+  "links": []
+ },
+ {
+  "firmwareID": "0",
+  "isMasterProfile": false,
+  "overridesSessions": false,
+  "id": "98",
+  "name": "Test-Office",
+  "parentID": "-2",
+  "movedToBin": false,
+  "objectType": "profile",
+  "links": []
+ },
+ {
+  "firmwareID": "0",
+  "isMasterProfile": false,
+  "overridesSessions": false,
+  "id": "100",
+  "name": "Test-Tie-1",
+  "parentID": "-2",
+  "movedToBin": false,
+  "objectType": "profile",
+  "links": []
+ }
+]

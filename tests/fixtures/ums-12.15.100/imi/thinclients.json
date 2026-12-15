@@ -1,0 +1,28 @@
+[
+ {
+  "unitID": "AABBCC000001",
+  "mac": "AABBCC000001",
+  "firmwareID": "89",
+  "lastIP": "192.0.2.188",
+  "registrationDate": "",
+  "id": "91",
+  "name": "tc01",
+  "parentID": "93",
+  "movedToBin": false,
+  "objectType": "tc",
+  "links": []
+ },
+ {
+  "unitID": "AABBCC000002",
+  "mac": "AABBCC000002",
+  "firmwareID": "89",
+  "lastIP": "192.0.2.205",
+  "registrationDate": "",
+  "id": "96",
+  "name": "tc02",
+  "parentID": "94",
+  "movedToBin": false,
+  "objectType": "tc",
+  "links": []
+ }
+]

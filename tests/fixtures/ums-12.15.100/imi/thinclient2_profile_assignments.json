@@ -1,0 +1,77 @@
+[
+ {
+  "assignee": {
+   "id": "101",
+   "type": "profile"
+  },
+  "receiver": {
+   "id": "94",
+   "type": "tcdirectory"
+  },
+  "assignmentPosition": 0,
+  "links": [
+   {
+    "rel": "assigned",
+    "href": "https://ums.example.test:8443/umsapi/v3/profiles/101"
+   },
+   {
+    "rel": "receiver",
+    "href": "https://ums.example.test:8443/umsapi/v3/directories/tcdirectories/94"
+   },
+   {
+    "rel": "self",
+    "href": "https://ums.example.test:8443/umsapi/v3/profiles/101/assignments/tcdirectories/94"
+   }
+  ]
+ },
+ {
+  "assignee": {
+   "id": "100",
+   "type": "profile"
+  },
+  "receiver": {
+   "id": "94",
+   "type": "tcdirectory"
+  },
+  "assignmentPosition": 1,
+  "links": [
+   {
+    "rel": "assigned",
+    "href": "https://ums.example.test:8443/umsapi/v3/profiles/100"
+   },
+   {
+    "rel": "receiver",
+    "href": "https://ums.example.test:8443/umsapi/v3/directories/tcdirectories/94"
+   },
+   {
+    "rel": "self",
+    "href": "https://ums.example.test:8443/umsapi/v3/profiles/100/assignments/tcdirectories/94"
+   }
+  ]
+ },
+ {
+  "assignee": {
+   "id": "95",
+   "type": "profile"
+  },
+  "receiver": {
+   "id": "92",
+   "type": "tcdirectory"
+  },
+  "assignmentPosition": 2,
+  "links": [
+   {
+    "rel": "assigned",
+    "href": "https://ums.example.test:8443/umsapi/v3/profiles/95"
+   },
+   {
+    "rel": "receiver",
+    "href": "https://ums.example.test:8443/umsapi/v3/directories/tcdirectories/92"
+   },
+   {
+    "rel": "self",
+    "href": "https://ums.example.test:8443/umsapi/v3/profiles/95/assignments/tcdirectories/92"
+   }
+  ]
+ }
+]

@@ -1,0 +1,137 @@
+# Builds the Windows package (igel-mcp.exe, ZIP, MSI and setup.exe), tests the
+# built exe and the installers, and attaches them to the GitHub release of a
+# version tag (v0.1.0 and so on).
+# Run by hand from the Actions tab for a test build without a release.
+name: Windows package
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      draft_release:
+        description: Also attach the files to a draft pre-release (when the artifact storage is full)
+        type: boolean
+        default: false
+      stamp_build:
+        description: Show the build number next to the version in the wizard (switch off for pictures of the release)
+        type: boolean
+        default: true
+
+permissions:
+  contents: write   # create the release and upload the files
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d   # v10.4.0
+
+      - name: Unit tests
+        run: uv run --locked --python 3.12 --extra dev --extra mssql --extra windows pytest -q -p no:cacheprovider tests/unit
+
+      # test builds share one version, the wizard shows this number next to it
+      - name: Stamp the build number (not for a release tag)
+        if: github.ref_type != 'tag' && inputs.stamp_build != false
+        shell: pwsh
+        run: Add-Content -Path src/igel_mcp/_build.py -Value 'BUILD = "${{ github.run_number }}"'
+
+      - name: Build igel-mcp.exe and the ZIP
+        shell: pwsh
+        run: ./packaging/windows/build.ps1
+
+      - name: Test the built exe
+        shell: pwsh
+        run: |
+          $env:IGEL_MCP_EXE = "$PWD\dist\igel-mcp\igel-mcp.exe"
+          uv run --locked --python 3.12 --extra dev pytest -q -p no:cacheprovider tests/package
+
+      - name: Build the MSI and setup.exe
+        shell: pwsh
+        run: |
+          ./packaging/windows/build-installer.ps1 -BuildNumber ${{ github.run_number }}
+          # a second, newer MSI for the upgrade test
+          ./packaging/windows/build-installer.ps1 -MsiVersion 99.0.0.0 -MsiOnly -OutDir build\newer
+
+      - name: Test the installers (install, upgrade, uninstall, setup.exe without the ODBC driver)
+        timeout-minutes: 20
+        shell: pwsh
+        run: |
+          $msi = (Get-ChildItem dist\*-x64.msi).FullName
+          $setup = (Get-ChildItem dist\*-setup.exe).FullName
+          $newer = (Get-ChildItem build\newer\*-x64.msi).FullName
+          ./packaging/windows/test-installer.ps1 -Msi $msi -Setup $setup -NewerMsi $newer
+
+      - name: Checksums
+        shell: pwsh
+        run: |
+          Get-ChildItem dist\*.zip, dist\*-x64.msi, dist\*-setup.exe | Get-FileHash -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Set-Content dist\SHA256SUMS -Encoding ascii
+          Get-Content dist\SHA256SUMS
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7
+        # a full artifact storage must not hide a good build or block the release step
+        continue-on-error: true
+        with:
+          name: igel-mcp-windows-x64
+          path: |
+            dist/*.zip
+            dist/*-x64.msi
+            dist/*-setup.exe
+            dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7
+        if: failure()
+        with:
+          name: install-logs
+          path: dist/install-logs
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Attach the files to a draft pre-release (manual run)
+        if: github.event_name == 'workflow_dispatch' && inputs.draft_release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: build-${{ github.run_number }}
+        run: |
+          $files = @(Get-ChildItem dist\*.zip, dist\*-x64.msi, dist\*-setup.exe, dist\SHA256SUMS | ForEach-Object FullName)
+          gh release create $env:NAME @files --draft --prerelease --target $env:GITHUB_SHA `
+            --title "Test build $env:NAME ($env:GITHUB_REF_NAME)" `
+            --notes "Test build from a manual run, not a release. Not signed."
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Attach the files to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          $files = @(Get-ChildItem dist\*.zip, dist\*-x64.msi, dist\*-setup.exe, dist\SHA256SUMS | ForEach-Object FullName)
+          gh release view $env:TAG 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "release $env:TAG exists already, its files are not replaced: delete the release or tag a new version"
+            exit 1
+          }
+          $notes = @(
+            "igel-mcp $env:TAG for Windows: a read-only MCP server that lets AI apps (Claude, ChatGPT, GitHub Copilot, Gemini CLI) answer questions about an IGEL UMS and its IGEL OS 12 devices.",
+            "",
+            "- igel-mcp-<version>-setup.exe: installs igel-mcp and starts the setup wizard (recommended)",
+            "- igel-mcp-<version>-x64.msi: for software deployment (Intune, Configuration Manager)",
+            "- igel-mcp-<version>-windows-x64.zip: no installation",
+            "- SHA256SUMS: checksums of these files",
+            "",
+            "The Windows files of this release are not signed yet: Windows shows `"Unknown publisher`" and may show `"Windows protected your PC`" (More info > Run anyway). A signed release follows once the code signing application is accepted. Check the files against SHA256SUMS.",
+            "",
+            "See the README for setup: https://github.com/${{ github.repository }}#readme",
+            "",
+            "Code signing policy: https://github.com/${{ github.repository }}/blob/main/docs/code-signing-policy.md"
+          ) -join "`n"
+          gh release create $env:TAG @files --title $env:TAG --notes $notes --prerelease
+          if ($LASTEXITCODE -ne 0) { exit 1 }

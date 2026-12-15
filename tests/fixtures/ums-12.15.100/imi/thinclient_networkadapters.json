@@ -1,0 +1,21 @@
+{
+ "unitID": "AABBCC000001",
+ "mac": "AABBCC000001",
+ "firmwareID": "89",
+ "lastIP": "192.0.2.188",
+ "registrationDate": "",
+ "networkAdapters": [
+  {
+   "type": "lan",
+   "mac": "AABBCC000001",
+   "name": "ens33",
+   "state": "up"
+  }
+ ],
+ "id": "91",
+ "name": "tc01",
+ "parentID": "93",
+ "movedToBin": false,
+ "objectType": "tc",
+ "links": []
+}

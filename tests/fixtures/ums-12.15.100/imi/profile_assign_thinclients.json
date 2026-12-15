@@ -1,0 +1,27 @@
+[
+ {
+  "assignee": {
+   "id": "99",
+   "type": "profile"
+  },
+  "receiver": {
+   "id": "91",
+   "type": "tc"
+  },
+  "assignmentPosition": 0,
+  "links": [
+   {
+    "rel": "assigned",
+    "href": "https://ums.example.test:8443/umsapi/v3/profiles/99"
+   },
+   {
+    "rel": "receiver",
+    "href": "https://ums.example.test:8443/umsapi/v3/thinclients/91"
+   },
+   {
+    "rel": "self",
+    "href": "https://ums.example.test:8443/umsapi/v3/profiles/99/assignments/thinclients/91"
+   }
+  ]
+ }
+]

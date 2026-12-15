@@ -1,0 +1,6 @@
+{
+  "comment": "Microsoft ODBC Driver 18 for SQL Server, x64. Downloaded by the setup wizard and 'igel-mcp odbc install' when SQL Server is chosen, never shipped with igel-mcp. Pinned: a different file is refused, and the Windows build checks the pin. To move to a newer driver, take the x64 link from https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server, resolve it and update all three values.",
+  "version": "18.7.1.1",
+  "url": "https://download.microsoft.com/download/d624e1c6-293b-4d6f-91b8-6e515a5d6a77/amd64/1033/msodbcsql.msi",
+  "sha256": "21EF69E4B942F18ACED55FA7C3A8D7263004E113A96690BAC7509645E1B1A310"
+}

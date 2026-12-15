@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>Configure igel-mcp</title>
+<script src="fluent-ui.js"></script>
+<link rel="stylesheet" href="wizard.css">
+</head>
+<body>
+<div class="app">
+  <nav class="side">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <img src="logo.svg" width="36" height="36" alt="">
+      </div>
+      <div><div class="brand-name">igel-mcp</div><div class="brand-sub">Setup</div></div>
+    </div>
+    <ol id="steps" class="steps"></ol>
+    <div class="side-foot"><span id="version"></span><br>Read-only MCP server for IGEL UMS</div>
+  </nav>
+
+  <main class="main">
+    <header class="head">
+      <h1 id="title"></h1>
+      <p id="subtitle" class="muted"></p>
+    </header>
+
+    <section class="content">
+      <!-- data source -->
+      <div class="page" data-page="source">
+        <div id="risk" class="card risk">
+          <div class="card-title">Use at your own risk</div>
+          <p class="small">igel-mcp is a personal open-source project, not a product of IGEL, Anthropic, OpenAI, Microsoft or Google, and none of them support it. It comes as is, without any warranty, and the author is not liable for any damage, data loss, outage or cost from using it (Apache License 2.0, sections 7 and 8). It only reads, but the AI app you connect sends what it reads from your UMS to that app's provider. Try it in a lab first and follow your organisation's rules.</p>
+          <fluent-field label-position="after"><label slot="label">I have read this and use igel-mcp at my own risk</label><fluent-checkbox slot="input" id="accept-risk"></fluent-checkbox></fluent-field>
+        </div>
+        <div id="role-card" class="card" hidden>
+          <div class="card-title">This is the UMS server. Who uses igel-mcp here?</div>
+          <fluent-radio-group id="role" orientation="vertical" name="role">
+            <fluent-field label-position="after"><label slot="label">An AI app on this server</label><fluent-radio slot="input" value="local"></fluent-radio></fluent-field>
+            <fluent-field label-position="after"><label slot="label">AI apps on other PCs: server mode, igel-mcp runs here as a Windows service</label><fluent-radio slot="input" value="server"></fluent-radio></fluent-field>
+          </fluent-radio-group>
+        </div>
+        <div id="configured-card" class="card" hidden>
+          <div class="card-title">igel-mcp is already set up on this PC</div>
+          <p><span id="configured-what"></span></p>
+          <div id="configured-ok">
+            <p class="small muted">Used by: <span id="configured-apps"></span>. After an update there is nothing to do here, the setup stays as it is. Go on only if you want to change it.</p>
+            <div class="actions"><fluent-button id="btn-configured-close" appearance="primary">Close, nothing to change</fluent-button></div>
+          </div>
+          <p id="configured-no-app" hidden><b>No AI app uses it yet</b>, for example after igel-mcp was uninstalled and installed again. Click Next and go through to Finish: your settings and the stored token are kept, the AI app gets its entry back.</p>
+        </div>
+        <div id="access-card" class="card">
+          <div class="card-title">How does this PC get the UMS data?</div>
+          <fluent-radio-group id="access" orientation="vertical" name="access">
+            <fluent-field label-position="after"><label slot="label">From an igel-mcp server. Choose this if the igel-mcp admin gave you a client file (.igelmcp)</label><fluent-radio slot="input" value="remote"></fluent-radio></fluent-field>
+            <fluent-field label-position="after"><label slot="label">Directly from the UMS database and/or the IMI. This PC needs network access to the database server and a read-only database login</label><fluent-radio slot="input" value="direct"></fluent-radio></fluent-field>
+          </fluent-radio-group>
+          <p id="access-missing" class="small" hidden>Choose one of the two to go on.</p>
+        </div>
+        <div id="open-file-card" class="card" hidden>
+          <div class="card-title">Client file</div>
+          <p>You opened <b id="open-file-name"></b>. Next asks for its passphrase and connects this PC to the igel-mcp server.</p>
+        </div>
+        <div id="db-card" class="card">
+          <div class="card-title">UMS database</div>
+          <fluent-radio-group id="source" orientation="vertical" name="source">
+            <fluent-field label-position="after"><label slot="label">Microsoft SQL Server</label><fluent-radio slot="input" value="mssql"></fluent-radio></fluent-field>
+            <fluent-field label-position="after"><label slot="label">PostgreSQL</label><fluent-radio slot="input" value="postgres"></fluent-radio></fluent-field>
+            <fluent-field label-position="after" id="derby-field"><label slot="label">Embedded database (igel-mcp runs on the UMS server)</label><fluent-radio slot="input" value="derby"></fluent-radio></fluent-field>
+            <fluent-field label-position="after"><label slot="label">No database, IMI only</label><fluent-radio slot="input" value="none"></fluent-radio></fluent-field>
+          </fluent-radio-group>
+        </div>
+        <div class="card row" id="imi-card">
+          <div><div class="card-title">IMI</div><div class="muted small">Live checks on devices, UMS permissions apply. Needs a UMS license at Standard or higher.</div></div>
+          <fluent-switch id="use-imi"></fluent-switch>
+        </div>
+        <div class="card row" id="login-history-card">
+          <div><div class="card-title">Login history</div><div class="muted small">Lets the AI app ask which user signed in on which device, and when. This is personal data and goes to the AI provider like every answer. Off unless you switch it on.</div></div>
+          <fluent-switch id="login-history"></fluent-switch>
+        </div>
+        <p id="derby-hint" class="muted small">The embedded database can only be read on the UMS server itself. Run this setup there for it.</p>
+      </div>
+
+      <!-- database -->
+      <div class="page" data-page="database">
+        <div id="odbc-card" class="card risk" hidden>
+          <div class="card-title">Microsoft ODBC Driver 18 for SQL Server is needed</div>
+          <p class="small">igel-mcp reads SQL Server through Microsoft's driver, which is not installed on this PC. Install driver downloads version <span id="odbc-version"></span> from Microsoft, checks that it is exactly the version igel-mcp knows and installs it, Windows may ask for administrator rights. By installing it you accept <a href="#" id="odbc-terms">Microsoft's license terms</a> for the driver.</p>
+          <div class="actions"><fluent-button id="btn-odbc" appearance="primary">Install driver</fluent-button></div>
+          <div id="odbc-status" class="status"></div>
+        </div>
+        <div class="card grid">
+          <label for="db-host" data-hide="derby">Server</label>
+          <fluent-text-input id="db-host" data-hide="derby" placeholder="sql01.example.local or host\instance"></fluent-text-input>
+          <label for="db-port" data-hide="derby">Port</label>
+          <fluent-text-input id="db-port" data-hide="derby" placeholder="default"></fluent-text-input>
+          <label for="db-name" data-hide="derby">Database</label>
+          <fluent-text-input id="db-name" data-hide="derby"></fluent-text-input>
+          <label for="db-schema" data-hide="derby">Schema</label>
+          <fluent-text-input id="db-schema" data-hide="derby"></fluent-text-input>
+          <span data-only="mssql" data-not-server></span>
+          <fluent-field label-position="after" data-only="mssql" data-not-server><label slot="label">Windows authentication: igel-mcp signs in as your Windows account, no password</label><fluent-checkbox slot="input" id="db-windows"></fluent-checkbox></fluent-field>
+          <label for="db-user" data-login>Read-only login</label>
+          <fluent-text-input id="db-user" data-login></fluent-text-input>
+          <label for="db-password" data-login data-pw>Password</label>
+          <fluent-text-input id="db-password" type="password" data-login data-pw></fluent-text-input>
+          <label data-stored hidden>Password</label>
+          <div data-stored hidden class="stored-line">&#10003; <span id="db-stored-text"></span> <fluent-button id="btn-db-newpw" appearance="subtle">Enter another</fluent-button></div>
+          <span data-only="mssql"></span>
+          <fluent-field label-position="after" data-only="mssql"><label slot="label">Trust a self-signed SQL Server certificate (lab only)</label><fluent-checkbox slot="input" id="db-trust"></fluent-checkbox></fluent-field>
+        </div>
+        <div id="db-locked" class="muted small" hidden>Taken from the UMS (umsadmin-cli). <a href="#" id="btn-db-unlock">Change</a> only if igel-mcp must reach the database another way.</div>
+        <div class="actions">
+          <fluent-button id="btn-test-db">Test connection</fluent-button>
+          <fluent-button id="btn-create-login" data-only="mssql">Create read-only login...</fluent-button>
+          <fluent-button id="btn-create-derby" data-only="derby">Create read-only user...</fluent-button>
+          <fluent-button id="btn-script" data-hide="mssql">Show setup script...</fluent-button>
+        </div>
+        <div id="db-status" class="status"></div>
+      </div>
+
+      <!-- IMI -->
+      <div class="page" data-page="imi">
+        <div class="card grid">
+          <label for="imi-url">Address</label>
+          <fluent-text-input id="imi-url" placeholder="https://ums01.example.local:8443"></fluent-text-input>
+          <label for="imi-user">UMS account</label>
+          <fluent-text-input id="imi-user"></fluent-text-input>
+          <label for="imi-password">Password</label>
+          <fluent-text-input id="imi-password" type="password"></fluent-text-input>
+          <label>Trusted certificate</label>
+          <span id="imi-ca" class="muted small">none needed so far</span>
+        </div>
+        <div class="actions">
+          <fluent-button id="btn-cert">Check certificate</fluent-button>
+          <fluent-button id="btn-test-imi">Test IMI</fluent-button>
+        </div>
+        <div id="imi-status" class="status"></div>
+      </div>
+
+      <!-- server mode: administrator rights -->
+      <div class="page" data-page="admin">
+        <div class="card">
+          <div class="card-title">Administrator rights needed</div>
+          <p class="small">Server mode installs a Windows service, writes to %ProgramData%\igel-mcp and adds a firewall rule. Restart the wizard as administrator, Windows asks once.</p>
+          <div class="actions"><fluent-button id="btn-elevate" appearance="primary">Restart as administrator</fluent-button></div>
+        </div>
+        <div id="admin-status" class="status"></div>
+      </div>
+
+      <!-- server mode: certificate -->
+      <div class="page" data-page="tls">
+        <div class="card">
+          <div class="card-title">Certificate</div>
+          <fluent-radio-group id="tls-kind" orientation="vertical" name="tls-kind">
+            <fluent-field label-position="after"><label slot="label">A PFX file from your CA (recommended)</label><fluent-radio slot="input" value="pfx"></fluent-radio></fluent-field>
+            <fluent-field label-position="after"><label slot="label">Self-signed, for a lab: the clients get its public part with their client file</label><fluent-radio slot="input" value="self"></fluent-radio></fluent-field>
+            <fluent-field label-position="after" id="tls-keep-field"><label slot="label">Keep the current certificate</label><fluent-radio slot="input" value="keep"></fluent-radio></fluent-field>
+          </fluent-radio-group>
+        </div>
+        <div class="card grid" data-tls="pfx">
+          <label for="pfx-path">PFX file</label>
+          <div class="with-button"><fluent-text-input id="pfx-path"></fluent-text-input><fluent-button id="btn-pfx-browse">Browse...</fluent-button></div>
+          <label for="pfx-password">Password</label><fluent-text-input id="pfx-password" type="password"></fluent-text-input>
+          <div></div><div class="actions"><fluent-button id="btn-pfx-load">Load certificate</fluent-button></div>
+        </div>
+        <div class="card grid" data-tls="self">
+          <label for="self-names">Server names</label><fluent-text-input id="self-names" placeholder="ums01.example.local, 10.1.0.41"></fluent-text-input>
+          <div></div><div class="actions"><fluent-button id="btn-self-make">Make certificate</fluent-button></div>
+        </div>
+        <div class="card grid">
+          <label>Certificate</label><div id="tls-info" class="muted">none yet</div>
+          <label for="http-name">Address for clients</label><fluent-text-input id="http-name" placeholder="a name from the certificate"></fluent-text-input>
+        </div>
+        <div id="tls-status" class="status"></div>
+      </div>
+
+      <!-- server mode: clients -->
+      <div class="page" data-page="clients">
+        <div class="card">
+          <div class="card-title">Clients</div>
+          <p class="small muted">One per admin PC or person. Each gets a client file with the address, its token and the certificate if needed. The server keeps only a hash of the token.</p>
+          <div id="client-list"></div>
+        </div>
+        <div class="card grid">
+          <label for="client-name">New client</label><fluent-text-input id="client-name" placeholder="pc-anna"></fluent-text-input>
+          <label for="client-days">Ends after</label><fluent-text-input id="client-days" placeholder="days, empty for no end date"></fluent-text-input>
+          <div></div><fluent-field label-position="after"><label slot="label">Own UMS account (permission-bound: IMI only, the UMS permissions of that person apply)</label><fluent-checkbox slot="input" id="client-imi"></fluent-checkbox></fluent-field>
+          <div></div><div class="actions"><fluent-button id="btn-client-add">Add client</fluent-button></div>
+        </div>
+        <div id="clients-status" class="status"></div>
+      </div>
+
+      <!-- server mode: network -->
+      <div class="page" data-page="network">
+        <div class="card grid">
+          <label for="http-port">Port</label><fluent-text-input id="http-port" placeholder="8765"></fluent-text-input>
+          <label for="fw-remote">Admin PCs</label><fluent-text-input id="fw-remote" placeholder="10.1.0.16, 10.1.0.24"></fluent-text-input>
+          <div></div><div class="muted small">IP addresses of the admin PCs, several separated by commas, or a network such as 10.1.0.0/24. The firewall rule lets only these addresses reach the port, it is never open to everyone.</div>
+        </div>
+        <div id="network-status" class="status"></div>
+      </div>
+
+      <!-- client of an igel-mcp server -->
+      <div class="page" data-page="remote">
+        <div class="card">
+          <div class="card-title">Client file</div>
+          <p class="small muted">The wizard on the UMS server makes one per client. It holds your token, encrypted with a passphrase that you get separately from the igel-mcp admin. The wizard imports the token into the Credential Manager and deletes the file.</p>
+          <div class="grid">
+            <label for="remote-pass">Passphrase</label><fluent-text-input id="remote-pass" placeholder="K7QM-3XHP-9TRW-B2NF" autocomplete="off"></fluent-text-input>
+          </div>
+          <div class="actions"><fluent-button id="btn-remote-import">Open client file...</fluent-button> <fluent-button id="btn-remote-other" hidden>Another file...</fluent-button></div>
+        </div>
+        <div class="card grid">
+          <label for="remote-url">Server address</label><fluent-text-input id="remote-url" placeholder="https://ums01.example.local:8765/mcp"></fluent-text-input>
+          <label for="remote-token">Token</label><fluent-text-input id="remote-token" type="password" placeholder="from the client file, or pasted"></fluent-text-input>
+          <label>CA certificate</label><div id="remote-ca" class="muted">not needed so far</div>
+          <label for="remote-ums-user" data-remote="imi">Your UMS account</label><fluent-text-input id="remote-ums-user" data-remote="imi"></fluent-text-input>
+          <label for="remote-ums-password" data-remote="imi">Password</label><fluent-text-input id="remote-ums-password" type="password" data-remote="imi"></fluent-text-input>
+        </div>
+        <div class="actions"><fluent-button id="btn-remote-test">Test connection</fluent-button></div>
+        <div id="remote-status" class="status"></div>
+      </div>
+
+      <!-- AI apps -->
+      <div class="page" data-page="apps">
+        <div id="apps"></div>
+        <div class="card grid wide">
+          <label for="settings-path">Settings file</label>
+          <div class="with-button"><fluent-text-input id="settings-path"></fluent-text-input><fluent-button id="btn-browse-settings">Browse...</fluent-button>
+            <fluent-button id="btn-show-settings" appearance="subtle">Show content</fluent-button></div>
+          <div></div><div id="settings-move" class="muted small" hidden></div>
+          <div></div><pre id="settings-preview" class="entry" hidden></pre>
+        </div>
+        <div class="card row">
+          <div><div class="card-title">Undo: take igel-mcp out of the AI apps</div><div class="muted small">Removes the entry named igel from every AI app listed above, so the apps stop loading igel-mcp. Other entries stay and a backup of each file is made. Afterwards close this window with Cancel: Finish adds igel-mcp to every app that is switched on. An uninstall does this by itself for the user who uninstalls.</div></div>
+          <fluent-button id="btn-remove-apps">Remove...</fluent-button>
+        </div>
+        <div id="apps-status" class="status"></div>
+        <div id="store-warning" class="status error" hidden>No secret store on this system: passwords cannot be stored safely here.</div>
+      </div>
+
+      <!-- summary -->
+      <div class="page" data-page="summary">
+        <div id="progress" class="card" hidden>
+          <div class="bar"><div id="progress-fill"></div></div>
+          <ol id="progress-steps" class="steps-list"></ol>
+        </div>
+        <div class="card"><pre id="summary" class="summary"></pre></div>
+
+      </div>
+    </section>
+
+    <footer class="foot">
+      <fluent-button id="btn-cancel">Cancel</fluent-button>
+      <span class="spacer"></span>
+      <fluent-button id="btn-back">Back</fluent-button>
+      <fluent-button id="btn-next" appearance="primary">Next</fluent-button>
+    </footer>
+  </main>
+</div>
+
+<!-- create login -->
+<fluent-dialog id="dlg-login">
+  <fluent-dialog-body>
+    <span slot="title">Create read-only login</span>
+    <p>igel-mcp signs in once as a SQL Server sysadmin, creates a login of its own for this PC, <b id="login-name">mcp_reader</b>, with read access, locks the secret columns and keeps a generated password in <span id="login-store"></span>. The administrator credentials are used once and not stored.</p>
+    <fluent-field label-position="after"><label slot="label">Sign in as my Windows account (it must be a SQL Server sysadmin)</label><fluent-checkbox slot="input" id="admin-windows" checked></fluent-checkbox></fluent-field>
+    <div class="grid">
+      <label for="admin-user">or SQL login</label><fluent-text-input id="admin-user" placeholder="sa or another sysadmin"></fluent-text-input>
+      <label for="admin-password">Password</label><fluent-text-input id="admin-password" type="password"></fluent-text-input>
+    </div>
+    <div id="login-status" class="status"></div>
+    <fluent-button slot="action" id="btn-login-close">Close</fluent-button>
+    <fluent-button slot="action" id="btn-login-go" appearance="primary">Create</fluent-button>
+  </fluent-dialog-body>
+</fluent-dialog>
+
+<!-- certificate -->
+<fluent-dialog id="dlg-cert">
+  <fluent-dialog-body>
+    <span slot="title">Trust this certificate?</span>
+    <p>The UMS web certificate is not trusted by this machine yet. Compare the fingerprint with the certificate in the UMS or your CA if you are not sure.</p>
+    <dl class="cert">
+      <dt>Subject</dt><dd id="cert-subject"></dd>
+      <dt>Issuer</dt><dd id="cert-issuer"></dd>
+      <dt>Valid until</dt><dd id="cert-until"></dd>
+      <dt>SHA-256</dt><dd id="cert-sha" class="mono"></dd>
+    </dl>
+    <fluent-button slot="action" id="btn-cert-no">Don't trust</fluent-button>
+    <fluent-button slot="action" id="btn-cert-yes" appearance="primary">Trust</fluent-button>
+  </fluent-dialog-body>
+</fluent-dialog>
+
+<!-- remove from the AI apps -->
+<fluent-dialog id="dlg-remove">
+  <fluent-dialog-body>
+    <span slot="title">Remove igel-mcp from the AI apps?</span>
+    <p>The entry named igel is taken out of the config file of every AI app on this page. The apps then no longer load igel-mcp. Other entries stay and a backup of each file is made. The settings file and the stored passwords are not touched.</p>
+    <fluent-button slot="action" id="btn-remove-no">Cancel</fluent-button>
+    <fluent-button slot="action" id="btn-remove-yes" appearance="primary">Remove</fluent-button>
+  </fluent-dialog-body>
+</fluent-dialog>
+
+<!-- new client -->
+<fluent-dialog id="dlg-client">
+  <fluent-dialog-body>
+    <span slot="title">Client <span id="client-dlg-name"></span> added</span>
+    <p>Save the client file and copy it to the admin PC. The token in the file is encrypted with a passphrase that the wizard makes and shows here once.</p>
+    <div id="client-pass-box" hidden>
+      <p><b>Passphrase for this client file:</b></p>
+      <pre id="client-pass" class="entry"></pre>
+      <div class="actions"><fluent-button id="btn-client-pass-copy">Copy passphrase</fluent-button> <span id="client-pass-status" class="small muted"></span></div>
+      <p class="small muted">Give it to the admin on another way than the file, for example by phone or chat, never in the same mail. It is shown only now. Without it the file cannot be imported, then remove the client and add it again.</p>
+    </div>
+    <p class="small muted">Show token is for a client without the wizard. The plain token is a secret: hand it over like a password.</p>
+    <pre id="client-token" class="entry" hidden></pre>
+    <fluent-button slot="action" id="btn-client-token">Show token</fluent-button>
+    <fluent-button slot="action" id="btn-client-close">Close</fluent-button>
+    <fluent-button slot="action" id="btn-client-save" appearance="primary">Save client file...</fluent-button>
+  </fluent-dialog-body>
+</fluent-dialog>
+
+<!-- Derby read-only user -->
+<fluent-dialog id="dlg-derby">
+  <fluent-dialog-body>
+    <span slot="title">Create read-only Derby user</span>
+    <p>igel-mcp connects once as the UMS database user <b>rmlogin</b>, creates <b>mcp_reader</b> with read-only access and keeps a generated password for the service. The rmlogin password is not stored.</p>
+    <div class="grid"><label for="rmlogin-password">rmlogin password</label><fluent-text-input id="rmlogin-password" type="password"></fluent-text-input></div>
+    <div id="derby-status" class="status"></div>
+    <fluent-button slot="action" id="btn-derby-close">Close</fluent-button>
+    <fluent-button slot="action" id="btn-derby-go" appearance="primary">Create</fluent-button>
+  </fluent-dialog-body>
+</fluent-dialog>
+
+<!-- setup script -->
+<fluent-dialog id="dlg-script">
+  <fluent-dialog-body>
+    <span slot="title">Setup script for your DBA</span>
+    <p>Set a password in the script, run it as the database owner or administrator, then enter that password here.</p>
+    <pre id="script-text" class="script"></pre>
+    <fluent-button slot="action" id="btn-script-close">Close</fluent-button>
+    <fluent-button slot="action" id="btn-script-save" appearance="primary">Save as...</fluent-button>
+  </fluent-dialog-body>
+</fluent-dialog>
+
+<script src="wizard.js"></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+igel-mcp: third-party software in this package
+================================================
+
+igel-mcp itself is under the Apache License 2.0 (see LICENSE and NOTICE).
+The Windows package also contains the software below, each under its own
+license. The list of Python packages further down is generated at build time
+from the exact versions in the package.
+
+Python
+  The Python runtime and standard library, Copyright (c) Python Software
+  Foundation, PSF License Agreement: https://docs.python.org/3/license.html
+  It includes OpenSSL (Apache License 2.0), SQLite (public domain), zlib,
+  bzip2, liblzma, libffi, expat and Tcl-independent parts as listed there.
+
+PyInstaller bootloader
+  The program files (igel-mcp.exe, igel-mcp-configure.exe) start through the
+  PyInstaller bootloader, GPL 2.0 or later with an exception that allows
+  distributing packaged programs under any license:
+  https://pyinstaller.org/en/stable/license.html
+
+Fluent UI Web Components and @fluentui/tokens
+  Used by the setup wizard (ui/fluent-ui.js), Copyright (c) Microsoft
+  Corporation, MIT License: https://github.com/microsoft/fluentui
+
+Microsoft Edge WebView2
+  The setup wizard shows its page in the WebView2 runtime that is part of
+  Windows. The loader and interop files that come with the pywebview package
+  (WebView2Loader.dll, Microsoft.Web.WebView2.*.dll) are Copyright (c)
+  Microsoft Corporation and distributed under the Microsoft WebView2 SDK
+  license terms.
+
+Database drivers
+  psycopg and its binary package (PostgreSQL) are under the GNU Lesser General
+  Public License 3.0. They are in the package as separate, unchanged files
+  (psycopg, psycopg_binary and the libpq library that comes with it), so they
+  can be replaced by another build of the same library. Source:
+  https://github.com/psycopg/psycopg
+  pyodbc (SQL Server, MIT No Attribution) and JPype1 (embedded database,
+  Apache License 2.0) are listed below with their license texts.
+
+Not in this package
+  Microsoft ODBC Driver 18 for SQL Server is downloaded from Microsoft by the
+  setup wizard when it is needed, under Microsoft's license terms. Java and
+  the Apache Derby client for the embedded database are the ones of the IGEL
+  UMS installation, igel-mcp ships neither.
+
+Python packages
+---------------
+

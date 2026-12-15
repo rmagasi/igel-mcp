@@ -1,0 +1,6 @@
+# LF in the repository and in every checkout, also on Windows: the packaged
+# skill must be byte for byte the file in the repo (its SHA-256 digest is
+# published), and the SQL scripts and docs stay diff-friendly.
+* text=auto eol=lf
+*.png binary
+*.zip binary
