@@ -2,7 +2,11 @@
 
 All notable changes to igel-mcp. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.1.1] - 2026-12-16
+
+### Fixed
+
+- **The setup wizard could break the workspace of Claude Desktop.** Version 0.1.0 wrote the Claude Desktop entry also into `%LOCALAPPDATA%\Packages\Claude_<id>\LocalCache\Roaming\Claude` and created that folder when it was missing. On a PC where Claude Desktop keeps its data in `%APPDATA%\Claude`, Claude Desktop then took the new folder for its data folder and its workspace (Cowork, code execution) no longer started. igel-mcp now writes only into folders that Claude Desktop made itself, and refuses with a clear message when there is none yet. The igel tools and normal chats were not affected. Repair for an affected PC: [Troubleshooting](docs/troubleshooting.md#claude-desktops-workspace-no-longer-starts-after-igel-mcp-010)
 
 ### Changed
 

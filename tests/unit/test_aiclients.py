@@ -90,16 +90,20 @@ def test_ids_and_names():
         ("claude", "Claude Desktop"), ("chatgpt", "ChatGPT"), ("copilot", "GitHub Copilot"), ("gemini", "Gemini CLI")]
 
 
-def test_claude_msix_path_comes_first_even_without_a_file(tmp_path, monkeypatch):
+def test_claude_virtual_place_counts_only_when_claude_made_its_folder(tmp_path, monkeypatch):
     monkeypatch.setattr(ai.sys, "platform", "win32")
     monkeypatch.setenv("APPDATA", str(tmp_path / "Roaming"))
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "Local"))
-    assert ai.claude_config_paths()[0] == tmp_path / "Roaming" / "Claude" / "claude_desktop_config.json"
+    classic = tmp_path / "Roaming" / "Claude" / "claude_desktop_config.json"
+    assert ai.claude_config_paths() == [classic]
     pkg = tmp_path / "Local" / "Packages" / "Claude_pzs8sxrjxfjjc"
-    pkg.mkdir(parents=True)
-    paths = ai.claude_config_paths()
-    assert paths[0] == pkg / "LocalCache" / "Roaming" / "Claude" / "claude_desktop_config.json"
-    assert paths[1] == tmp_path / "Roaming" / "Claude" / "claude_desktop_config.json"
+    pkg.mkdir(parents=True)                               # the package folder alone is not enough
+    assert ai.claude_config_paths() == [classic]
+    assert ai.claude_targets() == []
+    virtual = pkg / "LocalCache" / "Roaming" / "Claude"
+    virtual.mkdir(parents=True)                           # Claude Desktop made it: now it counts, and first
+    assert ai.claude_config_paths() == [virtual / "claude_desktop_config.json", classic]
+    assert ai.claude_targets() == [virtual / "claude_desktop_config.json"]
 
 
 def test_claude_data_folder_comes_first_and_all_live_places_get_the_entry(tmp_path, monkeypatch):
@@ -107,15 +111,28 @@ def test_claude_data_folder_comes_first_and_all_live_places_get_the_entry(tmp_pa
     monkeypatch.setenv("APPDATA", str(tmp_path / "Roaming"))
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "Local"))
     data = tmp_path / "Local" / "Claude-Data" / "claude_pzs8sxrjxfjjc"
-    pkg = tmp_path / "Local" / "Packages" / "Claude_pzs8sxrjxfjjc"
+    virtual = tmp_path / "Local" / "Packages" / "Claude_pzs8sxrjxfjjc" / "LocalCache" / "Roaming" / "Claude"
     data.mkdir(parents=True)
-    pkg.mkdir(parents=True)
+    virtual.mkdir(parents=True)
     (tmp_path / "Roaming" / "Claude").mkdir(parents=True)
     paths = ai.claude_config_paths()
     assert paths[0] == data / "claude_desktop_config.json"
-    assert paths[1] == pkg / "LocalCache" / "Roaming" / "Claude" / "claude_desktop_config.json"
+    assert paths[1] == virtual / "claude_desktop_config.json"
     assert ai.claude_targets() == paths
     assert ai.by_id("claude").detect()
+
+
+def test_register_never_creates_a_claude_folder(tmp_path):
+    """0.1.0 made ...\\Packages\\Claude_<id>\\LocalCache\\Roaming\\Claude itself. Claude Desktop then used
+    that folder as its data folder and its workspace no longer started."""
+    claude = ai.by_id("claude")
+    missing = tmp_path / "Packages" / "Claude_x" / "LocalCache" / "Roaming" / "Claude" / "claude_desktop_config.json"
+    with pytest.raises(ValueError, match="Start Claude Desktop once"):
+        ai.register(claude, missing, "igel-mcp.exe", tmp_path / "igel-mcp.env")
+    assert not (tmp_path / "Packages").exists()
+    missing.parent.mkdir(parents=True)                    # once Claude Desktop made the folder it works
+    ai.register(claude, missing, "igel-mcp.exe", tmp_path / "igel-mcp.env")
+    assert "igel" in missing.read_text("utf-8")
 
 
 def test_claude_targets_skip_places_without_the_app(tmp_path, monkeypatch):

@@ -20,4 +20,22 @@
 | `Only the first 200 rows are shown` | Filter the question, or ask for a total |
 | The AI app shows no igel tools | Run the command from its entry with `--check` in PowerShell, then restart the app completely (Claude Desktop: tray icon > Quit). ChatGPT stuck on its loading screen: a broken `config.toml`, see [Connect AI apps](ai-apps.md) |
 
+## Claude Desktop's workspace no longer starts after igel-mcp 0.1.0
+
+Only version 0.1.0, fixed in 0.1.1.
+
+**What happened.** When the setup wizard (or `igel-mcp client import`) of 0.1.0 added igel-mcp to Claude Desktop, it also created the folder `%LOCALAPPDATA%\Packages\Claude_<id>\LocalCache\Roaming\Claude` if it was missing. On a PC where Claude Desktop keeps its data in `%APPDATA%\Claude`, Claude Desktop then treats the new folder as its data folder. Its Windows service looks there for the files of its workspace and does not find them.
+
+**How to tell.** Normal chats and the igel tools work. Everything that needs Claude Desktop's workspace (Cowork tasks, running code) fails to start since you ran the 0.1.0 wizard. The log `%LOCALAPPDATA%\Claude\Logs\cowork_vm_node.log` says `VHDX file not found` with a path under `Packages\Claude_...\LocalCache\Roaming\Claude`.
+
+**Repair.** This worked on the author's PC with Claude Desktop 19.28495.1, it is not an official fix by Anthropic. Close Claude Desktop completely (tray icon > Quit), then in PowerShell:
+
+```powershell
+$new = (Get-Item "$env:LOCALAPPDATA\Packages\Claude_*\LocalCache\Roaming\Claude").FullName
+Move-Item "$env:APPDATA\Claude\vm_bundles" $new
+Move-Item "$env:APPDATA\Claude\claude-code-vm" $new
+```
+
+Start Claude Desktop again. Nothing is deleted, to undo move the two folders back. A link (junction) instead of moving does not work, Claude Desktop refuses links there. If it still does not start, the log names the next file it misses, and a new issue with that line helps: https://github.com/rmagasi/igel-mcp/issues
+
 Back to the [README](../README.md).

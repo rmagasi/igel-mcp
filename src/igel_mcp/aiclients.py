@@ -47,13 +47,18 @@ def _home() -> Path:
 
 
 def _claude_places() -> list[tuple[Path, Path]]:
-    """(config file, app folder) for each place Claude Desktop may read, the
+    """(config file, its folder) for each place Claude Desktop may read, the
     newest first. Windows has three, depending on the app version and how it
     was installed: current MSIX builds read %LOCALAPPDATA%\\Claude-Data\\
     claude_<id>, older MSIX builds the virtualized %LOCALAPPDATA%\\Packages\\
     Claude_<id>\\LocalCache\\Roaming\\Claude, the classic install %APPDATA%\\Claude.
     An entry written only where the app does not read is never loaded (both
-    MSIX cases found on a fresh Windows 11 VM, December 2026)."""
+    MSIX cases found on a fresh Windows 11 VM, December 2026).
+
+    The virtualized place counts only when Claude Desktop itself made that
+    folder. igel-mcp 0.1.0 created it when only the package folder existed.
+    Claude Desktop then took the new folder for its data folder and its
+    workspace no longer started (found on 2026-12-16, fixed in 0.1.1)."""
     name = "claude_desktop_config.json"
     if sys.platform == "darwin":
         folder = Path.home() / "Library" / "Application Support" / "Claude"
@@ -66,8 +71,10 @@ def _claude_places() -> list[tuple[Path, Path]]:
     appdata = os.environ.get("APPDATA")
     if local:
         places += [(p / name, p) for p in sorted(Path(local, "Claude-Data").glob("[Cc]laude_*")) if p.is_dir()]
-        places += [(p / "LocalCache" / "Roaming" / "Claude" / name, p)
-                   for p in sorted(Path(local, "Packages").glob("Claude_*")) if p.is_dir()]
+        places += [(folder / name, folder)
+                   for folder in (p / "LocalCache" / "Roaming" / "Claude"
+                                  for p in sorted(Path(local, "Packages").glob("Claude_*")))
+                   if folder.is_dir()]
     if appdata:
         folder = Path(appdata) / "Claude"
         places.append((folder / name, folder))
@@ -76,15 +83,15 @@ def _claude_places() -> list[tuple[Path, Path]]:
 
 def claude_config_paths() -> list[Path]:
     """Claude Desktop config files, the one the installed app most likely
-    reads first (a place counts once its app folder exists)."""
+    reads first."""
     return [config for config, _ in _claude_places()]
 
 
 def claude_targets() -> list[Path]:
-    """Every Claude Desktop config file whose app folder exists. The wizard
+    """Every Claude Desktop config file whose folder exists. The wizard
     writes the entry into each, so it is loaded whichever one the installed
-    version reads."""
-    return [config for config, folder in _claude_places() if config.is_file() or folder.is_dir()]
+    version reads. A folder Claude Desktop has not made is never a target."""
+    return [config for config, folder in _claude_places() if folder.is_dir()]
 
 
 def _codex_paths() -> list[Path]:
@@ -247,10 +254,22 @@ def entry_preview(client: Client, command: str, settings_path: Path, extra: list
     return render(client, command, settings_path, extra=extra).strip()
 
 
+def check_target(client: Client, config_path: Path) -> None:
+    """Refuse a Claude Desktop config file whose folder does not exist. Claude
+    Desktop makes its data folder on its first start. A folder made by someone
+    else can become its data folder, and then its own files are missing."""
+    if client.id == "claude" and not config_path.parent.is_dir():
+        raise ValueError(
+            f"Claude Desktop has no data folder at {config_path.parent} yet. Start Claude Desktop once, "
+            "close it and try again. igel-mcp does not create that folder: Claude Desktop would take it "
+            "for its own data folder and its workspace would stop working.")
+
+
 def register(client: Client, config_path: Path, command: str, settings_path: Path,
              extra: list[str] | None = None) -> Path | None:
     """Add or replace the igel entry, keep everything else. Returns the backup
     of the old file, None if there was none."""
+    check_target(client, config_path)
     current = config_path.read_text("utf-8-sig") if config_path.is_file() else ""
     new = render(client, command, settings_path, current, extra)   # raises before anything is touched
     backup = _backup(config_path)

@@ -489,6 +489,8 @@ def apply(values: dict[str, str], secrets: dict[str, str], settings_path: Path,
     """Write everything, return what was done, one line each. clients maps an
     AI app id (aiclients.CLIENTS) to its config file."""
     done = []
+    for client_id, config in (clients or {}).items():      # refused before anything is written
+        aiclients.check_target(aiclients.by_id(client_id), config)
     write_settings(settings_path, values)
     done.append(f"settings written to {settings_path}")
     stored = [k for k, v in secrets.items() if v]

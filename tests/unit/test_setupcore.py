@@ -52,6 +52,7 @@ def test_register_claude_leaves_broken_json_alone(tmp_path):
 
 def test_register_claude_creates_new_file(tmp_path):
     cfg = tmp_path / "Claude" / "claude_desktop_config.json"
+    cfg.parent.mkdir()                                    # Claude Desktop made its folder, the file is new
     assert sc.register_claude(cfg, "igel-mcp", tmp_path / "s.env") is None
     assert "igel" in json.loads(cfg.read_text("utf-8"))["mcpServers"]
 
@@ -157,8 +158,18 @@ def test_host_matching_with_wildcards():
     assert sc._host_matches("10.1.0.41", ("ums01.example.local", "10.1.0.41"))
 
 
+def test_apply_refuses_a_claude_folder_that_does_not_exist_before_anything_is_written(tmp_path):
+    store = cs.MemoryStore()
+    missing = tmp_path / "Packages" / "Claude_x" / "LocalCache" / "Roaming" / "Claude" / "claude_desktop_config.json"
+    with pytest.raises(ValueError, match="Start Claude Desktop once"):
+        sc.apply({"IGEL_MCP_DB_TYPE": "mssql"}, {"IGEL_MCP_DB_PASSWORD": "pw"}, tmp_path / "s.env", store,
+                 {"claude": missing})
+    assert not (tmp_path / "s.env").exists() and store.keys() == [] and not (tmp_path / "Packages").exists()
+
+
 def test_apply_writes_claude_into_every_live_place(tmp_path, monkeypatch):
     extra = tmp_path / "Claude-Data" / "claude_x" / "claude_desktop_config.json"
+    extra.parent.mkdir(parents=True)
     chosen = tmp_path / "claude.json"
     monkeypatch.setattr(sc.aiclients, "claude_targets", lambda: [extra, chosen])
     done = sc.apply({"IGEL_MCP_DB_TYPE": "mssql"}, {}, tmp_path / "s.env", cs.MemoryStore(), {"claude": chosen})
