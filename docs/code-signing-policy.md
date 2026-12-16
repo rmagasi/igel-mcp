@@ -1,12 +1,12 @@
 # Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+Status: the Windows files are **not signed**. Windows shows "Unknown publisher" and may show "Windows protected your PC" (More info > Run anyway). Check every download against the `SHA256SUMS` file of its release, for example with `Get-FileHash <file> -Algorithm SHA256` in PowerShell.
 
-Status: application sent to SignPath Foundation on 2026-12-15, waiting for their answer. Until it is accepted the Windows files are unsigned.
+An application for free code signing at the [SignPath Foundation](https://signpath.org) in December 2026 was not accepted: their program is for projects that already show public use, and igel-mcp is new. A new application follows when the project has that record. This page describes how signing will work then.
 
-## What is signed
+## What will be signed
 
-Only the Windows release files that the GitHub Actions workflow `windows-package.yml` builds from this repository: `igel-mcp.exe`, `igel-mcp-configure.exe`, `igel-mcp-<version>-x64.msi` and `igel-mcp-<version>-setup.exe`. Every signing request is approved by hand. Files built anywhere else are never signed.
+Only the Windows release files that the GitHub Actions workflow `windows-package.yml` builds from this repository: `igel-mcp.exe`, `igel-mcp-configure.exe`, `igel-mcp-<version>-x64.msi` and `igel-mcp-<version>-setup.exe`. Every signing request will be approved by hand. Files built anywhere else are never signed.
 
 ## Team and roles
 
@@ -15,7 +15,7 @@ Only the Windows release files that the GitHub Actions workflow `windows-package
 | Committers and reviewers | [Robert Magasi](https://github.com/rmagasi) |
 | Approvers | [Robert Magasi](https://github.com/rmagasi) |
 
-Changes from anyone else come as pull requests and are reviewed before they are merged, see [CONTRIBUTING.md](../CONTRIBUTING.md). All members use multi-factor authentication for GitHub and SignPath.
+Changes from anyone else come as pull requests and are reviewed before they are merged, see [CONTRIBUTING.md](../CONTRIBUTING.md). All members use multi-factor authentication for GitHub.
 
 ## Privacy
 

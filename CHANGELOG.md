@@ -6,6 +6,7 @@ All notable changes to igel-mcp. The format follows [Keep a Changelog](https://k
 
 ### Changed
 
+- **Code signing:** the Windows files stay unsigned for now. The SignPath Foundation did not accept the application in December 2026 because the project is new, a new application follows later. The README and the code signing policy say so and point to the checksums
 - **README is shorter:** setup by hand, the AI app entries, configuration and troubleshooting are pages under `docs/` now. The Windows ZIP and the install folder carry these pages and their pictures
 
 ## [0.1.0] - 2026-12-15

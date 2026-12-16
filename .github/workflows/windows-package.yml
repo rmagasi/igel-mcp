@@ -127,7 +127,7 @@ jobs:
             "- igel-mcp-<version>-windows-x64.zip: no installation",
             "- SHA256SUMS: checksums of these files",
             "",
-            "The Windows files of this release are not signed yet: Windows shows `"Unknown publisher`" and may show `"Windows protected your PC`" (More info > Run anyway). A signed release follows once the code signing application is accepted. Check the files against SHA256SUMS.",
+            "The Windows files of this release are not signed yet: Windows shows `"Unknown publisher`" and may show `"Windows protected your PC`" (More info > Run anyway). Check the files against SHA256SUMS.",
             "",
             "See the README for setup: https://github.com/${{ github.repository }}#readme",
             "",

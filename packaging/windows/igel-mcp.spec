@@ -25,7 +25,7 @@ datas = (collect_data_files("igel_mcp") + collect_data_files("psycopg_binary")
 binaries = collect_dynamic_libs("psycopg_binary")
 ICON = "../../assets/brand/igel-mcp.ico"   # relative to this spec file
 
-# Windows version resource. Code signing through SignPath Foundation requires
+# Windows version resource. Code signing (for example through SignPath Foundation) requires
 # the product name to be the project name and the same product version in
 # every file of a build (docs/code-signing-policy.md).
 VERSION = package_version("igel-mcp")

@@ -44,7 +44,7 @@ Nothing is installed on the devices. On the UMS server something is installed on
 
 For the most common case: a Windows admin PC with an AI app (Claude Desktop, ChatGPT, GitHub Copilot or Gemini CLI), the UMS on SQL Server. Setup takes about ten minutes, no config file to edit.
 
-1. **Install:** download `igel-mcp-<version>-setup.exe` from the [latest release](https://github.com/rmagasi/igel-mcp/releases) and run it. It installs igel-mcp into `C:\Program Files\igel-mcp` (Options changes the folder), nothing else, no restart. Until the installer is signed, Windows shows "Windows protected your PC": More info > Run anyway.
+1. **Install:** download `igel-mcp-<version>-setup.exe` from the [latest release](https://github.com/rmagasi/igel-mcp/releases) and run it. It installs igel-mcp into `C:\Program Files\igel-mcp` (Options changes the folder), nothing else, no restart. The installer is not signed yet, so Windows shows "Windows protected your PC": More info > Run anyway. The release has a `SHA256SUMS` file to check the download against.
 2. **Start the setup wizard:** Launch on the last page of the installer, or later from the Start menu, "Configure igel-mcp". It asks you to confirm the [disclaimer](#license-and-disclaimer) first, then:
    - **Data source:** "Directly from the UMS database and/or the IMI", then Microsoft SQL Server, and the IMI if you want live checks on devices.
 
@@ -154,7 +154,7 @@ Not sent: passwords, keys and encrypted settings (locked or masked), and nothing
 - **Windows, ZIP** (no installation): unpack `igel-mcp-<version>-windows-x64.zip`, for example into `C:\Program Files`, it holds the folder `igel-mcp` with `igel-mcp.exe` and `igel-mcp-configure.exe`. Install the ODBC driver yourself.
 - **With Python 3.10 or later** (Linux, macOS, Windows): `uv tool install "igel-mcp[mssql] @ git+https://github.com/rmagasi/igel-mcp"`, with the extras you need: `mssql` for SQL Server, `derby` for the embedded database. PostgreSQL needs no extra. uv puts the program in its tool folder (`uv tool dir --bin` shows it, on Windows usually `%USERPROFILE%\.local\bin\igel-mcp.exe`). On Windows `igel-mcp-configure` starts the setup wizard. See [uv](https://docs.astral.sh/uv/).
 
-Which files are signed, by whom and what igel-mcp sends where: [Code signing policy](docs/code-signing-policy.md). The licenses of the software inside the Windows package are in `THIRD-PARTY-NOTICES.txt` in the install folder.
+The Windows files are not signed yet. Why, how to check a download, and what igel-mcp sends where: [Code signing policy](docs/code-signing-policy.md). The licenses of the software inside the Windows package are in `THIRD-PARTY-NOTICES.txt` in the install folder.
 
 setup.exe and the MSI add the install folder to the system `PATH`, so `igel-mcp` works in a new PowerShell window. They upgrade an older version in place.
 
@@ -267,7 +267,7 @@ The README covers the start. The rest is in [`docs/`](docs/):
 | [Connect AI apps](docs/ai-apps.md) | The entry for Claude Desktop, ChatGPT, GitHub Copilot and Gemini CLI, and where each app keeps its file |
 | [Configuration](docs/configuration.md) | Every setting of the env file |
 | [Troubleshooting](docs/troubleshooting.md) | Messages you may see and what to do |
-| [Code signing policy](docs/code-signing-policy.md) | Which files are signed, by whom, and the privacy statement |
+| [Code signing policy](docs/code-signing-policy.md) | The Windows files are not signed yet: how to check a download, how signing will work, and the privacy statement |
 
 ## Tested with
 
@@ -306,7 +306,7 @@ The Windows package is built by the GitHub Actions workflow on every version tag
 
 Apache License 2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
-**Code signing policy:** see [docs/code-signing-policy.md](docs/code-signing-policy.md). Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org), once the application is accepted. Until then the Windows files are unsigned.
+**Code signing policy:** see [docs/code-signing-policy.md](docs/code-signing-policy.md). The Windows files are not signed yet, check downloads against the `SHA256SUMS` file of the release.
 
 **Use at your own risk.** igel-mcp is a personal open-source project, built and tested in a lab in the author's own time. It is not a product of IGEL Technology, Anthropic, OpenAI, Microsoft or Google, and none of them support it.
 
