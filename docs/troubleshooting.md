@@ -38,4 +38,18 @@ Move-Item "$env:APPDATA\Claude\claude-code-vm" $new
 
 Start Claude Desktop again. Nothing is deleted, to undo move the two folders back. A link (junction) instead of moving does not work, Claude Desktop refuses links there. If it still does not start, the log names the next file it misses, and a new issue with that line helps: https://github.com/rmagasi/igel-mcp/issues
 
+## igel-mcp no longer starts after an update
+
+Signs: the setup took minutes and ended with "You must restart your computer before you can use the software". After the restart, "Configure igel-mcp" shows "Failed to start embedded python interpreter!".
+
+Cause: `igel-mcp.exe` was running during the update, started by an AI app. Windows could not replace the files in use and put them off until the restart. Normally Windows asks to close the program first. It does not ask when the policy `DisableAutomaticApplicationShutdown` is set on the PC, because `igel-mcp.exe` has no window that the older dialog could list.
+
+Fix:
+
+1. Quit every AI app that uses igel-mcp. Claude Desktop: right-click the tray icon, Quit.
+2. Run the setup of the same version again and choose Repair.
+3. Check: `igel-mcp --version`
+
+Your settings and the entries in the AI apps stay as they are.
+
 Back to the [README](../README.md).

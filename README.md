@@ -161,6 +161,9 @@ The Windows files are not signed yet. Why, how to check a download, and what ige
 
 setup.exe and the MSI add the install folder to the system `PATH`, so `igel-mcp` works in a new PowerShell window. They upgrade an older version in place.
 
+> [!WARNING]
+> Quit your AI apps before you update. An AI app keeps `igel-mcp.exe` running in the background, also when its window is closed (Claude Desktop: quit it from the tray icon). If the setup asks for a restart at the end, or igel-mcp no longer starts after an update, see [Troubleshooting](docs/troubleshooting.md#igel-mcp-no-longer-starts-after-an-update).
+
 ### Uninstall
 
 Uninstall in Settings > Apps: the program goes, and with it what is useless without it: the Windows service and the firewall rule of server mode, and the `igel` entry in the AI apps of the user who uninstalls (a backup of each config file is kept). Your settings in `%APPDATA%\igel-mcp` and the passwords in the Credential Manager stay for a later reinstall. To remove those too, run `igel-mcp cleanup --data` before uninstalling, on a server `igel-mcp cleanup --data --server` as administrator, which also removes `%ProgramData%\igel-mcp`. Other users of the same PC keep their own entries and data, each runs `igel-mcp cleanup --data` once before the uninstall. The ODBC driver stays too, other software may use it.
