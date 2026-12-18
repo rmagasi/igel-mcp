@@ -1,5 +1,7 @@
 # <img src="assets/brand/igel-mcp-256.png" width="40" alt="" align="top"> igel-mcp
 
+**Website:** [igel-mcp.com](https://igel-mcp.com)
+
 An MCP server that lets AI assistants (Claude, ChatGPT, GitHub Copilot, Gemini CLI and other MCP clients) answer questions about an IGEL UMS and its IGEL OS 12 devices: which devices are online, which setting really applies on a device and why, which licenses expire, how the UMS is structured. Read-only by design, it cannot change the UMS or a device.
 
 It reads the UMS database (PostgreSQL, SQL Server or the embedded database) and the IGEL Management Interface (IMI), tested against UMS 12.15.100.
