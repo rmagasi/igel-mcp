@@ -7,7 +7,7 @@ It reads the UMS database (PostgreSQL, SQL Server or the embedded database) and 
 > **Status:** first release, a preview, not production ready. Tested in a lab against UMS 12.15.100 with IGEL OS 12.10, see [Tested with](#tested-with), not yet against a large real fleet. Expect issues, and please [report them](https://github.com/rmagasi/igel-mcp/issues) so they get fixed.
 
 > [!IMPORTANT]
-> **Do not use version 0.1.0, use 0.1.1 or later.** The setup wizard of 0.1.0 could stop the workspace of Claude Desktop (Cowork, code execution) from starting. If you ran it, see [Troubleshooting](docs/troubleshooting.md#claude-desktops-workspace-no-longer-starts-after-igel-mcp-010) for the repair.
+> **Use version 0.1.2 or later.** The setup wizard of 0.1.0 could stop the workspace of Claude Desktop (Cowork, code execution) from starting. The setup of 0.1.0 and 0.1.1 could leave a broken install when it updated while an AI app was open. Both are fixed, repair steps for an affected PC: [Troubleshooting](docs/troubleshooting.md).
 
 > [!WARNING]
 > **Use at your own risk.** igel-mcp is a personal open-source project, not a product of IGEL, Anthropic, OpenAI, Microsoft or Google, and none of them support it. It comes as is, without any warranty, and the author is not liable for any damage, data loss, outage or cost from using it. Read the full [disclaimer](#license-and-disclaimer) before you connect it to a UMS.
