@@ -161,8 +161,8 @@ The Windows files are not signed yet. Why, how to check a download, and what ige
 
 setup.exe and the MSI add the install folder to the system `PATH`, so `igel-mcp` works in a new PowerShell window. They upgrade an older version in place.
 
-> [!WARNING]
-> Quit your AI apps before you update. An AI app keeps `igel-mcp.exe` running in the background, also when its window is closed (Claude Desktop: quit it from the tray icon). If the setup asks for a restart at the end, or igel-mcp no longer starts after an update, see [Troubleshooting](docs/troubleshooting.md#igel-mcp-no-longer-starts-after-an-update).
+> [!NOTE]
+> Setup ends a running igel-mcp during an update, and in server mode stops the service and starts it again. Restart your AI apps afterwards, so they find igel-mcp again (Claude Desktop: quit it from the tray icon, then start it). On a server, run the MSI from an elevated prompt or use setup.exe. Versions 0.1.0 and 0.1.1 did not do this: if igel-mcp no longer starts after an update with one of them, see [Troubleshooting](docs/troubleshooting.md#igel-mcp-no-longer-starts-after-an-update).
 
 ### Uninstall
 

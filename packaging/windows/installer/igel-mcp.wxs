@@ -7,11 +7,15 @@
   Settings (%APPDATA%\igel-mcp) and stored passwords stay on uninstall.
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
-     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
   <Package Name="igel-mcp" Manufacturer="Robert Magasi" Version="$(var.Version)"
            UpgradeCode="6ECE5E6D-F895-4301-899A-C2D98174B4D9" Scope="perMachine" Language="1033">
     <SummaryInformation Description="Read-only MCP server for IGEL UMS" />
-    <MajorUpgrade AllowSameVersionUpgrades="yes"
+    <!-- The old version is removed inside the transaction (afterInstallInitialize), so the action that
+         ends a running igel-mcp.exe can run before the removal, see CloseApplication below. A failed
+         update then also rolls back to the old version. -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" Schedule="afterInstallInitialize"
                   DowngradeErrorMessage="A newer version of igel-mcp is already installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
@@ -22,12 +26,45 @@
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/rmagasi/igel-mcp" />
     <Property Id="ARPHELPLINK" Value="https://github.com/rmagasi/igel-mcp#readme" />
 
+    <!-- An AI app keeps igel-mcp.exe running as long as the app is open, also with its window closed.
+         It is a stdio process without a window, so Windows cannot offer to close it when the policy
+         DisableAutomaticApplicationShutdown is set: the files are then put off until a restart and the
+         removal of the old version deletes the new ones (issue #2). Setup asks first (Retry after the
+         AI apps are closed, Ignore lets setup end the process) and then ends it itself, before the old
+         version is removed and the files are replaced. WiX ends the process in a deferred action, which
+         must sit between InstallInitialize and InstallFinalize (error 2762 otherwise), so InstallExecute
+         runs it right away, before RemoveExistingProducts. The AI app starts igel-mcp again the next
+         time the app is started. -->
+    <util:CloseApplication Id="CloseIgelMcp" Target="igel-mcp.exe" PromptToContinue="yes"
+        Description="igel-mcp is still running, an AI app keeps it open. Quit your AI apps (Claude Desktop: tray icon, Quit) and choose Retry. With Ignore, setup ends igel-mcp itself and the AI apps lose the igel tools until they are restarted."
+        TerminateProcess="1" RebootPrompt="no" Timeout="2" />
+
+    <!-- Server mode: the Windows service igel-mcp restarts itself 60 seconds after its process is ended,
+         which would lock the files again in the middle of an update. So the service is stopped properly
+         first (net stop waits until it has stopped) and, if it was running, started again at the end.
+         The note that it was running is the value RestartService under HKLM\SOFTWARE\igel-mcp. Without a
+         service both commands do nothing. On uninstall the service is only stopped, CleanupServer below
+         removes it. The stop needs an elevated setup: setup.exe, a deployment tool, or msiexec from an
+         elevated prompt. -->
+    <SetProperty Id="WixQuietExecCmdLine" Action="SetStopServiceForInstall" Before="StopIgelService" Sequence="execute"
+        Condition="NOT (REMOVE=&quot;ALL&quot;)"
+        Value="&quot;[System64Folder]cmd.exe&quot; /c &quot;net.exe stop igel-mcp &amp;&amp; reg.exe add HKLM\SOFTWARE\igel-mcp /v RestartService /t REG_DWORD /d 1 /f&quot;" />
+    <SetProperty Id="WixQuietExecCmdLine" Action="SetStopServiceForRemove" Before="StopIgelService" Sequence="execute"
+        Condition="REMOVE=&quot;ALL&quot;"
+        Value="&quot;[System64Folder]cmd.exe&quot; /c &quot;net.exe stop igel-mcp&quot;" />
+    <CustomAction Id="StopIgelService" BinaryRef="Wix4UtilCA_X64" DllEntry="WixQuietExec" Execute="immediate" Return="ignore" />
+    <SetProperty Id="StartIgelService" Before="StartIgelService" Sequence="execute"
+        Value="&quot;[System64Folder]cmd.exe&quot; /c &quot;reg.exe query HKLM\SOFTWARE\igel-mcp /v RestartService &amp;&amp; (reg.exe delete HKLM\SOFTWARE\igel-mcp /v RestartService /f &amp; net.exe start igel-mcp)&quot;" />
+    <CustomAction Id="StartIgelService" BinaryRef="Wix4UtilCA_X64" DllEntry="WixQuietExec" Execute="deferred" Impersonate="no" Return="ignore" />
+
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="igel-mcp" />
     </StandardDirectory>
 
     <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
     <WixVariable Id="WixUILicenseRtf" Value="$(var.LicenseRtf)" />
+    <!-- last page of the MSI's own dialogs (setup.exe has the same sentence in its theme.xml) -->
+    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="After an update: restart your AI apps, so they find igel-mcp again. Setup ended igel-mcp if it was running. Claude Desktop: right-click its tray icon, Quit, then start it again." />
 
     <Feature Id="Main" Title="igel-mcp" AllowAbsent="no">
       <Files Directory="INSTALLFOLDER" Include="$(var.AppDir)\**" />
@@ -72,6 +109,12 @@
     <CustomAction Id="CleanupApps" Directory="INSTALLFOLDER" Execute="deferred" Impersonate="yes" Return="ignore"
                   ExeCommand="&quot;[INSTALLFOLDER]igel-mcp-configure.exe&quot; --cleanup-apps" />
     <InstallExecuteSequence>
+      <Custom Action="StopIgelService" Before="InstallValidate" />
+      <!-- MajorUpgrade above puts RemoveExistingProducts after InstallInitialize. Order wanted:
+           InstallInitialize, close igel-mcp, InstallExecute (runs the close now), RemoveExistingProducts -->
+      <InstallExecute Before="RemoveExistingProducts" />
+      <Custom Action="override Wix4CloseApplications_X64" Before="InstallExecute" />
+      <Custom Action="StartIgelService" Before="InstallFinalize" Condition="NOT (REMOVE=&quot;ALL&quot;)" />
       <Custom Action="CleanupServer" Before="RemoveFiles"
               Condition="(REMOVE=&quot;ALL&quot;) AND (NOT UPGRADINGPRODUCTCODE)" />
       <Custom Action="CleanupApps" After="CleanupServer"

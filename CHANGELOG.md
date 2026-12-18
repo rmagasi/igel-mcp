@@ -2,6 +2,17 @@
 
 All notable changes to igel-mcp. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.2] - 2026-12-18
+
+### Fixed
+
+- **An update while igel-mcp was running could leave a broken install.** An AI app keeps `igel-mcp.exe` running in the background. It has no window, so on a PC with the policy `DisableAutomaticApplicationShutdown` Windows could not offer to close it, put the files off until a restart, and after the restart igel-mcp no longer started. Setup now ends a running igel-mcp itself before it replaces the files, no restart is needed. In server mode it stops the Windows service first and starts it again at the end. The last page of setup says to restart the AI apps. Repair for an affected PC: [Troubleshooting](docs/troubleshooting.md#igel-mcp-no-longer-starts-after-an-update)
+
+### Changed
+
+- **A failed update rolls back to the old version.** The old version is now removed inside the same transaction as the new one is installed
+- **Server mode:** stopping the service needs an elevated setup. setup.exe and deployment tools are, a double-click on the MSI is not: start it from an elevated prompt on a server
+
 ## [0.1.1] - 2026-12-16
 
 ### Fixed

@@ -40,6 +40,8 @@ Start Claude Desktop again. Nothing is deleted, to undo move the two folders bac
 
 ## igel-mcp no longer starts after an update
 
+Fixed in 0.1.2: setup ends a running igel-mcp itself. This section is for an update done with the setup of 0.1.0 or 0.1.1.
+
 Signs: the setup took minutes and ended with "You must restart your computer before you can use the software". After the restart, "Configure igel-mcp" shows "Failed to start embedded python interpreter!".
 
 Cause: `igel-mcp.exe` was running during the update, started by an AI app. Windows could not replace the files in use and put them off until the restart. Normally Windows asks to close the program first. It does not ask when the policy `DisableAutomaticApplicationShutdown` is set on the PC, because `igel-mcp.exe` has no window that the older dialog could list.

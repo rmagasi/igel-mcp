@@ -56,14 +56,22 @@ jobs:
           # a second, newer MSI for the upgrade test
           ./packaging/windows/build-installer.ps1 -MsiVersion 99.0.0.0 -MsiOnly -OutDir build\newer
 
-      - name: Test the installers (install, upgrade, uninstall, setup.exe without the ODBC driver)
-        timeout-minutes: 20
+      - name: Test the installers (install, upgrade, uninstall, setup.exe without the ODBC driver, upgrade while running)
+        timeout-minutes: 25
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           $msi = (Get-ChildItem dist\*-x64.msi).FullName
           $setup = (Get-ChildItem dist\*-setup.exe).FullName
           $newer = (Get-ChildItem build\newer\*-x64.msi).FullName
-          ./packaging/windows/test-installer.ps1 -Msi $msi -Setup $setup -NewerMsi $newer
+          # the released 0.1.1 as the base of one more upgrade test, checked against its published checksum
+          New-Item -ItemType Directory -Force build\released | Out-Null
+          gh release download v0.1.1 --repo ${{ github.repository }} --dir build\released --pattern "igel-mcp-0.1.1-x64.msi" --pattern "SHA256SUMS"
+          $released = (Get-ChildItem build\released\*-x64.msi).FullName
+          $want = ((Get-Content build\released\SHA256SUMS | Where-Object { $_ -match 'x64\.msi' }) -split '\s+')[0]
+          if ((Get-FileHash $released -Algorithm SHA256).Hash -ne $want.ToUpper()) { throw "released MSI does not match SHA256SUMS" }
+          ./packaging/windows/test-installer.ps1 -Msi $msi -Setup $setup -NewerMsi $newer -ReleasedMsi $released
 
       - name: Checksums
         shell: pwsh

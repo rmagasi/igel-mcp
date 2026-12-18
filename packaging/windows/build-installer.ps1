@@ -84,14 +84,14 @@ New-Item -ItemType Directory -Force $out | Out-Null
 $msi = Join-Path $out "igel-mcp-$pyVersion-x64.msi"
 $setup = Join-Path $out "igel-mcp-$pyVersion-setup.exe"
 Run "MSI" {
-    wix build -arch x64 -acceptEula wix7 -ext WixToolset.UI.wixext `
+    wix build -arch x64 -acceptEula wix7 -ext WixToolset.UI.wixext -ext WixToolset.Util.wixext `
         -d "Version=$msiVersion" -d "BrandDir=$brand" -d "AppDir=$app" -d "LicenseRtf=$work\license.rtf" `
         -intermediatefolder "$work\msi-$BuildNumber" -o $msi "$PSScriptRoot\installer\igel-mcp.wxs"
 }
 if ($MsiOnly) { Remove-Item "$out\*.wixpdb" -ErrorAction SilentlyContinue; "built $msi"; return }
 Run "setup.exe" {
     wix build -arch x64 -acceptEula wix7 -ext WixToolset.BootstrapperApplications.wixext `
-        -d "Version=$msiVersion" -d "BrandDir=$brand" -d "Msi=$msi" -d "LicenseRtf=$work\license.rtf" `
+        -d "Version=$msiVersion" -d "BrandDir=$brand" -d "Msi=$msi" -d "LicenseRtf=$work\license.rtf" -d "ThemeFile=$PSScriptRoot\installer\theme.xml" `
         -intermediatefolder "$work\bundle" -o $setup "$PSScriptRoot\installer\bundle.wxs"
 }
 Remove-Item "$out\*.wixpdb" -ErrorAction SilentlyContinue

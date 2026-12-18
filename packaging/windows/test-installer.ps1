@@ -3,7 +3,7 @@
 # igel-mcp, removes ODBC Driver 18 and installs it again with igel-mcp odbc install. Never run it on a PC
 # you care about.
 param([Parameter(Mandatory)][string]$Msi, [Parameter(Mandatory)][string]$Setup,
-      [Parameter(Mandatory)][string]$NewerMsi)
+      [Parameter(Mandatory)][string]$NewerMsi, [string]$ReleasedMsi = "")
 
 $ErrorActionPreference = 'Stop'
 $upgradeCode = '{6ECE5E6D-F895-4301-899A-C2D98174B4D9}'
@@ -125,6 +125,108 @@ $r = Exec $Setup @('/uninstall', '/quiet', '/norestart', '/log', "`"$logs\setup-
 Check "setup.exe uninstall exit code ($($r.Code))" ($r.Code -eq 0)
 Check "igel-mcp removed" (-not (Test-Path "$dir2\igel-mcp.exe"))
 Check "ODBC Driver 18 stays" (Odbc18)
+
+# 8. upgrade while igel-mcp.exe is running, as an AI app keeps it running (issue #2). It has no window,
+#    so with the policy DisableAutomaticApplicationShutdown Windows cannot offer to close it and puts the
+#    files off until a restart. The setup has to end it itself: no restart, a program that starts.
+function StartStdio([string]$exe) {
+    $psi = [System.Diagnostics.ProcessStartInfo]::new($exe)
+    $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
+    $psi.RedirectStandardInput = $true; $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true
+    foreach ($k in @($psi.Environment.Keys)) { if ($k -like 'IGEL_MCP_*') { $psi.Environment.Remove($k) | Out-Null } }
+    $p = [System.Diagnostics.Process]::Start($psi)   # stdin stays open, so the stdio server keeps running
+    Start-Sleep -Seconds 8
+    return $p
+}
+function PendingRenames([string]$folder) {
+    $v = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' -ErrorAction SilentlyContinue).PendingFileRenameOperations
+    @($v | Where-Object { $_ -like "*$folder*" }).Count
+}
+$policyKey = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Installer'
+$dir3 = 'C:\igel-test\running'
+foreach ($policy in 1, 0) {
+    $label = if ($policy) { "policy on" } else { "policy off" }
+    "8. upgrade while igel-mcp.exe runs, $label"
+    if ($policy) {
+        New-Item -Path $policyKey -Force | Out-Null
+        Set-ItemProperty -Path $policyKey -Name DisableAutomaticApplicationShutdown -Value 1 -Type DWord
+    } else {
+        Remove-ItemProperty -Path $policyKey -Name DisableAutomaticApplicationShutdown -ErrorAction SilentlyContinue
+    }
+    Check "install before the upgrade ($label)" ((Msiexec @('/i', "`"$Msi`"", "INSTALLFOLDER=`"$dir3`"") "msi-running-install-$policy.log") -eq 0)
+    $proc = StartStdio "$dir3\igel-mcp.exe"
+    Check "igel-mcp.exe is running before the upgrade ($label)" (-not $proc.HasExited)
+    $code = Msiexec @('/i', "`"$NewerMsi`"", "INSTALLFOLDER=`"$dir3`"") "msi-running-upgrade-$policy.log"
+    Check "upgrade exit code $code, 0 expected, 3010 means restart needed ($label)" ($code -eq 0)
+    Check "the running igel-mcp.exe was ended ($label)" ($proc.WaitForExit(15000))
+    Check "no file is put off until the restart ($label)" ((PendingRenames $dir3) -eq 0)
+    $v = try { & "$dir3\igel-mcp.exe" --version } catch { "does not start: $_" }
+    Check "the program starts after the upgrade: $v ($label)" ("$v" -match '^\d+\.\d+\.\d+')
+    if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue }
+    foreach ($e in @(Installed)) { Msiexec @('/x', $e.PSChildName) "msi-running-uninstall-$policy.log" | Out-Null }
+    Check "removed again ($label)" (@(Installed).Count -eq 0)
+}
+Remove-ItemProperty -Path $policyKey -Name DisableAutomaticApplicationShutdown -ErrorAction SilentlyContinue
+
+# 9. upgrade in server mode: the Windows service holds igel-mcp.exe and restarts itself after a kill.
+#    Setup has to stop it before and start it again after, without a restart of the machine.
+"9. upgrade while the Windows service of server mode runs"
+$dir4 = 'C:\igel-test\service'
+$svcData = Join-Path $env:ProgramData 'igel-mcp'
+function SvcState { ((sc.exe query igel-mcp | Out-String) -split "`n" | Where-Object { $_ -match 'STATE' }) -replace '.*:\s*\d+\s*', '' | ForEach-Object { $_.Trim() } }
+function WaitSvc([string]$want, [int]$sec = 90) {
+    for ($i = 0; $i -lt $sec; $i++) { if ((SvcState) -eq $want) { return $true }; Start-Sleep -Seconds 1 }
+    return $false
+}
+Check "install before the service test" ((Msiexec @('/i', "`"$Msi`"", "INSTALLFOLDER=`"$dir4`"") 'msi-service-install.log') -eq 0)
+$tok = Exec "$dir4\igel-mcp.exe" @('token', 'new', 'ci-test') 60
+$entry = ($tok.Out.Trim() -split "`r?`n" | Where-Object { $_.Trim() })[-1].Trim()
+New-Item -ItemType Directory -Force -Path "$svcData\config" | Out-Null
+Set-Content -Path "$svcData\config\server.env" -Value "IGEL_MCP_HTTP_TOKENS=$entry`nIGEL_MCP_HTTP_PORT=18765" -Encoding ascii
+$r = Exec "$dir4\igel-mcp.exe" @('service', 'install', '--start') 120
+"service install: $($r.Out.Trim())"
+$running = WaitSvc 'RUNNING' 60
+Check "the service runs before the upgrade ($(SvcState))" $running
+if (-not $running) {
+    "service log:"; Get-Content "$svcData\logs\igel-mcp.log" -Tail 30 -ErrorAction SilentlyContinue
+} else {
+    $before = (Get-CimInstance Win32_Service -Filter "Name='igel-mcp'").ProcessId
+    $code = Msiexec @('/i', "`"$NewerMsi`"", "INSTALLFOLDER=`"$dir4`"") 'msi-service-upgrade.log'
+    Check "upgrade exit code $code, 0 expected, 3010 means restart needed (service)" ($code -eq 0)
+    Check "no file is put off until the restart (service)" ((PendingRenames $dir4) -eq 0)
+    Check "the service runs again after the upgrade ($(SvcState))" (WaitSvc 'RUNNING' 90)
+    $after = (Get-CimInstance Win32_Service -Filter "Name='igel-mcp'").ProcessId
+    Check "the service was restarted, process $before before and $after after (service)" ($after -and $after -ne $before)
+    $marker = (Get-ItemProperty 'HKLM:\SOFTWARE\igel-mcp' -ErrorAction SilentlyContinue).RestartService
+    Check "the restart note is gone from the registry (service)" ($null -eq $marker)
+}
+foreach ($e in @(Installed)) { Msiexec @('/x', $e.PSChildName) 'msi-service-uninstall.log' | Out-Null }
+Check "uninstall removes the service" ((sc.exe query igel-mcp | Out-String) -match '1060')
+Check "removed again (service)" (@(Installed).Count -eq 0)
+Remove-Item -Recurse -Force $svcData -ErrorAction SilentlyContinue
+
+# 10. the same from a released version: its MSI knows nothing of all this, the new one has to do it alone
+if ($ReleasedMsi) {
+    "10. upgrade from the released $(Split-Path $ReleasedMsi -Leaf) while igel-mcp.exe runs, policy on"
+    New-Item -Path $policyKey -Force | Out-Null
+    Set-ItemProperty -Path $policyKey -Name DisableAutomaticApplicationShutdown -Value 1 -Type DWord
+    $dir5 = 'C:\igel-test\released'
+    Check "install of the released version" ((Msiexec @('/i', "`"$ReleasedMsi`"", "INSTALLFOLDER=`"$dir5`"") 'msi-released-install.log') -eq 0)
+    $proc = StartStdio "$dir5\igel-mcp.exe"
+    Check "igel-mcp.exe of the released version is running" (-not $proc.HasExited)
+    $code = Msiexec @('/i', "`"$NewerMsi`"", "INSTALLFOLDER=`"$dir5`"") 'msi-released-upgrade.log'
+    Check "upgrade exit code $code, 0 expected, 3010 means restart needed (released)" ($code -eq 0)
+    Check "the running igel-mcp.exe was ended (released)" ($proc.WaitForExit(15000))
+    Check "no file is put off until the restart (released)" ((PendingRenames $dir5) -eq 0)
+    $entries = @(Installed)
+    Check "one entry, the new version (released)" ($entries.Count -eq 1 -and ([version]$entries[0].DisplayVersion).Major -eq 99)
+    $v = try { & "$dir5\igel-mcp.exe" --version } catch { "does not start: $_" }
+    Check "the program starts after the upgrade: $v (released)" ("$v" -match '^\d+\.\d+\.\d+')
+    if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue }
+    foreach ($e in @(Installed)) { Msiexec @('/x', $e.PSChildName) 'msi-released-uninstall.log' | Out-Null }
+    Check "removed again (released)" (@(Installed).Count -eq 0)
+    Remove-ItemProperty -Path $policyKey -Name DisableAutomaticApplicationShutdown -ErrorAction SilentlyContinue
+}
 
 if ($failed) { throw "$failed install test(s) failed, logs in dist\install-logs" }
 "all install tests passed"

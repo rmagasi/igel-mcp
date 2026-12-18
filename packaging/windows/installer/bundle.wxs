@@ -18,6 +18,7 @@
       <!-- the wizard starts unelevated, as the user: settings and passwords are per user -->
       <bal:WixStandardBootstrapperApplication Theme="rtfLargeLicense"
           LicenseFile="$(var.LicenseRtf)"
+          ThemeFile="$(var.ThemeFile)"
           LogoFile="$(var.BrandDir)\igel-mcp-64.png"
           LaunchTarget="[InstallFolder]\igel-mcp-configure.exe"
           LaunchArguments="&quot;[ClientFile]&quot;" />
