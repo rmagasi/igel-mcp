@@ -38,6 +38,8 @@ Set-Content -Path $notices -Value ($head + "`r`n" + (Get-Content "build\pip-lice
 if ((Get-Item $notices).Length -lt 20000) { throw "THIRD-PARTY-NOTICES.txt looks incomplete" }
 
 Copy-Item LICENSE, NOTICE, README.md dist\igel-mcp\
+# the license of the WiX parts in setup.exe and the MSI, named in THIRD-PARTY-NOTICES.txt
+Copy-Item packaging\windows\installer\LICENSE-WiX.txt dist\igel-mcp\WIX-LICENSE.txt
 # the README links to these pages and pictures
 New-Item -ItemType Directory -Force -Path dist\igel-mcp\docs\img | Out-Null
 Copy-Item docs\*.md dist\igel-mcp\docs\

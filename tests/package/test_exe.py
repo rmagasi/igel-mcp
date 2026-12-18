@@ -170,5 +170,8 @@ def test_third_party_notices_are_in_the_package():
 
     notices = (Path(EXE).parent / "THIRD-PARTY-NOTICES.txt").read_text("utf-8", errors="replace")
     for name in ("Python Software Foundation", "Fluent UI", "httpx", "cryptography", "pywebview", "mcp",
-                 "psycopg", "Lesser General Public License", "sqlglot", "pyodbc", "JPype1"):
+                 "psycopg", "Lesser General Public License", "sqlglot", "pyodbc", "JPype1", "WiX Toolset"):
         assert name in notices, name
+    # setup.exe and the MSI contain WiX parts, their license text has to come along
+    wix = (Path(EXE).parent / "WIX-LICENSE.txt").read_text("utf-8", errors="replace")
+    assert "Microsoft Reciprocal License" in wix

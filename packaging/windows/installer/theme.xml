@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) .NET Foundation and contributors. All rights reserved. Licensed under the Microsoft Reciprocal License. See LICENSE.TXT file in the project root for full license information. -->
-<!-- This file is RtfLargeTheme.xml of WiX Toolset 7.0.0 (src/ext/Bal/stdbas/Resources), under the Microsoft Reciprocal License (MS-RL) like the original, not under the Apache License of igel-mcp. Changed for igel-mcp: one more Label on the Success page (restart your AI apps). -->
+<!-- This file is RtfLargeTheme.xml of WiX Toolset 7.0.0 (src/ext/Bal/stdbas/Resources), under the Microsoft Reciprocal License (MS-RL) like the original, not under the Apache License of igel-mcp. The full license text is in LICENSE-WiX.txt next to this file. Changed for igel-mcp: one more Label on the Success page (restart your AI apps). -->
 
 
 <Theme xmlns="http://wixtoolset.org/schemas/v4/thmutil">

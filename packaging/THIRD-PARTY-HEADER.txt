@@ -29,6 +29,18 @@ Microsoft Edge WebView2
   Microsoft Corporation and distributed under the Microsoft WebView2 SDK
   license terms.
 
+WiX Toolset
+  setup.exe and the MSI are built with the WiX Toolset 7.0.0 and contain
+  parts of it: the setup engine and the standard setup window in setup.exe,
+  the custom action library of the Util extension and the dialogs of the UI
+  extension in the MSI. Copyright (c) .NET Foundation and contributors,
+  Microsoft Reciprocal License (MS-RL), full text in WIX-LICENSE.txt next to
+  this file. Source code of these parts:
+  https://github.com/wixtoolset/wix/tree/v7.0.0
+  The layout of the setup window (packaging/windows/installer/theme.xml in
+  the igel-mcp source) is a changed copy of a WiX file and stays under the
+  MS-RL, the change is one text line on the last page.
+
 Database drivers
   psycopg and its binary package (PostgreSQL) are under the GNU Lesser General
   Public License 3.0. They are in the package as separate, unchanged files
