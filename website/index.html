@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>igel-mcp - ask your IGEL UMS, read-only</title>
+<meta name="description" content="igel-mcp is an open-source MCP server that lets AI assistants answer questions about an IGEL UMS and its IGEL OS 12 devices. Read-only by design. Not affiliated with IGEL.">
+<link rel="canonical" href="https://igel-mcp.com/">
+<link rel="icon" href="assets/igel-mcp.svg" type="image/svg+xml">
+<link rel="alternate icon" href="assets/igel-mcp.ico">
+<meta property="og:title" content="igel-mcp - ask your IGEL UMS, read-only">
+<meta property="og:description" content="An open-source MCP server for IGEL UMS and IGEL OS 12 devices. Read-only by design.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://igel-mcp.com/">
+<meta property="og:image" content="https://igel-mcp.com/assets/igel-mcp-256.png">
+<meta name="color-scheme" content="light dark">
+<script>
+  /* Theme: the visitor's choice if there is one, otherwise the system setting */
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("igel-mcp-theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") {
+      t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<style>
+/* igel-mcp.com - the igel-mcp brand: EUC Insights blue, dot grid, the signal line of the logo.
+   No web fonts and no third-party requests, the page uses the system fonts like the setup wizard. */
+:root {
+  --bg: #f8fafc; --surface: #ffffff; --line: #e1e6ed; --text: #1c1e26; --muted: #5b636d;
+  --accent: #0056b2; --accent-hover: #003c82; --tint: #dbeafe; --tint-fg: #1e40af;
+  --signal: #7cc0ff; --dot: #e1e6ed; --hero: #0056b2; --hero-deep: #004a9a; --on-hero: #ffffff;
+  --on-hero-muted: #d6e8ff; --warn-bg: #fff4ce; --warn-line: #e6c65a; --code-bg: #eef2f7;
+  --shadow: 0 18px 50px rgba(0, 40, 90, .28);
+  --display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --body: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #1c1e26; --surface: #262933; --line: #363a47; --text: #f3f4f6; --muted: #a8b0bb;
+  --accent: #5aa9ff; --accent-hover: #8cc4ff; --tint: #1f3450; --tint-fg: #a9cfff;
+  --dot: #2b2f3a; --hero: #0b4a94; --hero-deep: #083c7a; --warn-bg: #3d3420; --warn-line: #7a6521;
+  --code-bg: #1f222b; --shadow: 0 18px 50px rgba(0, 0, 0, .45);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body);
+  font-size: 17px; line-height: 1.55; border-top: 4px solid var(--accent); }
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { color: var(--accent-hover); }
+:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; border-radius: 4px; }
+code, .mono { font-family: var(--mono); font-size: .88em; }
+.wrap { width: min(1120px, 100% - 48px); margin-inline: auto; }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 16px; top: 12px; background: var(--surface); padding: 8px 12px; z-index: 20; }
+
+/* Header */
+.top { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+.top .wrap { display: flex; align-items: center; gap: 28px; height: 64px; }
+.brand { display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none;
+  font-family: var(--display); font-weight: 600; font-size: 20px; }
+.brand img { width: 34px; height: 34px; }
+.nav { display: flex; gap: 22px; margin-left: auto; font-size: 15px; }
+.nav a { color: var(--text); text-decoration: none; }
+.nav a:hover { color: var(--accent); text-decoration: underline; }
+.theme { border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 6px;
+  font: inherit; font-size: 14px; padding: 6px 10px; cursor: pointer; }
+.theme:hover { border-color: var(--accent); }
+
+/* Hero: the blue field of the logo, the answer window is its screen */
+.hero { background: var(--hero); color: var(--on-hero); position: relative; overflow: hidden; }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px;
+  align-items: center; padding-block: 72px 104px; position: relative; z-index: 1; }
+.hero h1 { font-family: var(--display); font-weight: 600; font-size: clamp(2.7rem, 5.6vw, 4.6rem);
+  line-height: 1.02; letter-spacing: -.022em; margin: 0 0 22px; }
+.hero .lead { font-size: 1.16rem; line-height: 1.5; margin: 0 0 30px; max-width: 34em; color: var(--on-hero); }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+.btn { display: inline-block; font: inherit; font-weight: 600; font-size: 16px; text-decoration: none;
+  padding: 12px 20px; border-radius: 6px; border: 1.5px solid transparent; cursor: pointer; }
+.btn-primary { background: #ffffff; color: #00458f; }
+.btn-primary:hover { background: #e8f2ff; color: #00458f; }
+.btn-ghost { border-color: rgba(255, 255, 255, .6); color: #ffffff; }
+.btn-ghost:hover { background: rgba(255, 255, 255, .12); color: #ffffff; }
+.hero .status { font-size: .93rem; line-height: 1.5; color: var(--on-hero-muted); margin: 0; max-width: 36em; }
+.hero .status a { color: #ffffff; }
+
+.signal { position: absolute; left: 0; right: 0; bottom: 38px; display: flex; align-items: center; height: 44px; }
+.signal i { display: block; height: 3px; background: var(--signal); opacity: .9; }
+.signal i:first-child { flex: 0 0 max(24px, calc((100vw - 1120px) / 2 + 180px)); }
+.signal i:last-child { flex: 1; }
+.signal svg { flex: none; width: 96px; height: 44px; overflow: visible; }
+.signal path { fill: none; stroke: var(--signal); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 150; stroke-dashoffset: 150; animation: blip 1.1s .3s ease-out forwards; }
+@keyframes blip { to { stroke-dashoffset: 0; } }
+
+/* Example chat */
+.demo-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.demo-tabs button { font: inherit; font-size: 14px; font-weight: 600; color: #ffffff; background: transparent;
+  border: 1.5px solid rgba(255, 255, 255, .45); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.demo-tabs button:hover { background: rgba(255, 255, 255, .12); }
+.demo-tabs button[aria-selected="true"] { background: #ffffff; color: #00458f; border-color: #ffffff; }
+.chat { background: var(--surface); color: var(--text); border-radius: 12px; box-shadow: var(--shadow);
+  padding: 22px 22px 16px; min-height: 392px; display: flex; flex-direction: column; }
+.chat [role="tabpanel"] { display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.chat [hidden] { display: none; }
+.ask { align-self: flex-end; max-width: 88%; background: var(--tint); color: var(--text);
+  padding: 10px 14px; border-radius: 12px 12px 2px 12px; margin: 0; }
+.tool { margin: 0; font-size: 13px; color: var(--muted); }
+.tool code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; color: var(--text); }
+.answer { margin: 0; }
+.chat table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.chat th { text-align: left; font-weight: 600; color: var(--muted); padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); }
+.chat td { padding: 7px 8px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.chat tr:last-child td { border-bottom: 0; }
+.pill { display: inline-block; font-size: 12.5px; padding: 1px 8px; border-radius: 999px; background: var(--tint); color: var(--tint-fg); white-space: nowrap; }
+.pill.quiet { background: var(--code-bg); color: var(--muted); }
+.chat-note { margin: auto 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+
+/* Sections */
+section { padding-block: 84px; scroll-margin-top: 64px; }
+section.dots { background-image: radial-gradient(var(--dot) 1px, transparent 1px); background-size: 14px 14px; }
+section.plain { background: var(--surface); border-block: 1px solid var(--line); }
+h2 { font-family: var(--display); font-weight: 600; font-size: clamp(1.9rem, 3.4vw, 2.6rem); line-height: 1.1;
+  letter-spacing: -.015em; margin: 0 0 14px; }
+h3 { font-family: var(--display); font-weight: 600; font-size: 1.2rem; margin: 0 0 10px; }
+.intro { max-width: 44em; color: var(--muted); margin: 0 0 40px; font-size: 1.06rem; }
+
+.apps { background: var(--surface); border-bottom: 1px solid var(--line); padding-block: 22px; font-size: 15px; color: var(--muted); }
+.apps strong { color: var(--text); font-weight: 600; }
+
+/* Questions */
+.questions { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; }
+.questions li { padding: 16px 0; border-top: 1px solid var(--line); display: grid; gap: 4px; }
+.questions .q { font-size: 1.04rem; }
+.questions .t { color: var(--muted); font-size: 13.5px; }
+
+/* Safety ledger */
+.ledger { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface); overflow: hidden; }
+.ledger > div { padding: 30px 32px; }
+.ledger > div + div { border-left: 1px solid var(--line); background: var(--bg); }
+.ledger ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.ledger li { padding-left: 30px; position: relative; }
+.ledger li::before { position: absolute; left: 0; top: 0; font-weight: 700; }
+.does li::before { content: "\2713"; color: var(--accent); }
+.never li::before { content: "\2715"; color: var(--muted); }
+.notes { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 40px; }
+.notes p { margin: 0 0 10px; }
+
+/* Tables */
+.table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.table th, .table td { text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.table th { font-weight: 600; background: var(--bg); font-size: 15px; }
+.table tr:last-child td { border-bottom: 0; }
+.scroll { overflow-x: auto; }
+
+/* Setup */
+.setup { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: start; }
+.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 22px; }
+.steps li { counter-increment: s; padding-left: 52px; position: relative; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 34px; height: 34px; border-radius: 50%;
+  border: 1.5px solid var(--accent); color: var(--accent); display: grid; place-items: center; font-weight: 600; font-size: 15px; }
+.steps strong { display: block; font-family: var(--display); font-size: 1.1rem; }
+.shots-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.shots-tabs button { font: inherit; font-size: 14px; color: var(--text); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.shots-tabs button:hover { border-color: var(--accent); }
+.shots-tabs button[aria-selected="true"] { background: var(--tint); color: var(--tint-fg); border-color: transparent; font-weight: 600; }
+.shot { margin: 0; }
+.shot img { border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 10px 30px rgba(0, 30, 70, .12); width: 100%; }
+.shot figcaption { font-size: 14px; color: var(--muted); margin-top: 10px; }
+
+/* Install */
+.install { display: grid; gap: 0; border-top: 1px solid var(--line); }
+.install > div > div { min-width: 0; }
+.install > div { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 32px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.install h3 { margin: 0; }
+.install p { margin: 0 0 8px; }
+.install p:last-child { margin-bottom: 0; }
+pre { margin: 8px 0 0; background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px;
+  overflow-x: auto; font-family: var(--mono); font-size: 13.5px; line-height: 1.5; }
+.callout { margin-top: 32px; background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 8px; padding: 16px 20px; }
+.callout p { margin: 0; }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
+.doclist { list-style: none; margin: 0; padding: 0; }
+.doclist li { padding: 12px 0; border-top: 1px solid var(--line); }
+.doclist a { font-weight: 600; }
+.doclist span { display: block; color: var(--muted); font-size: 15px; }
+
+.risk ul { margin: 0 0 16px; padding-left: 20px; display: grid; gap: 8px; }
+.risk p { max-width: 50em; }
+
+footer { background: var(--surface); border-top: 1px solid var(--line); padding-block: 36px 44px; font-size: 14.5px; color: var(--muted); }
+footer .wrap { display: grid; gap: 14px; }
+footer nav { display: flex; flex-wrap: wrap; gap: 20px; }
+footer p { margin: 0; max-width: 62em; }
+.legal { color: var(--text); }
+
+@media (max-width: 900px) {
+  .hero .wrap, .setup, .two, .notes { grid-template-columns: 1fr; gap: 40px; }
+  .hero .wrap { padding-block: 48px 96px; }
+  .questions, .ledger { grid-template-columns: 1fr; }
+  .ledger > div + div { border-left: 0; border-top: 1px solid var(--line); }
+  .install > div { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .nav { display: none; }
+  .top .wrap { justify-content: space-between; }
+  section { padding-block: 60px; }
+  .signal i:first-child { flex-basis: 24px; }
+}
+@media (max-width: 520px) {
+  body { font-size: 16px; }
+  .wrap { width: calc(100% - 32px); }
+  .chat { padding: 16px 16px 12px; }
+  .ledger > div { padding: 22px 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .signal path { animation: none; stroke-dashoffset: 0; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/igel-mcp.svg" alt="" width="34" height="34">igel-mcp</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#questions">Questions</a>
+      <a href="#safety">Safety</a>
+      <a href="#setup">Setup</a>
+      <a href="#install">Install</a>
+      <a href="#docs">Docs</a>
+      <a href="https://github.com/rmagasi/igel-mcp">GitHub</a>
+    </nav>
+    <button class="theme" type="button" id="theme" aria-label="Switch between light and dark">Dark</button>
+  </div>
+</header>
+
+<main id="main">
+
+<div class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <h1>Ask your IGEL UMS.</h1>
+      <p class="lead">igel-mcp lets AI assistants answer questions about an IGEL UMS and its IGEL OS 12 devices: which devices are online, which setting really applies on a device and why, which licenses expire. Read-only by design, it cannot change the UMS or a device.</p>
+      <div class="cta">
+        <a class="btn btn-primary" id="download" href="https://github.com/rmagasi/igel-mcp/releases">Download for Windows</a>
+        <a class="btn btn-ghost" href="https://github.com/rmagasi/igel-mcp">View on GitHub</a>
+      </div>
+      <p class="status"><span id="version">First release</span>, a preview, not production ready. Tested in a lab against UMS 12.15.100. Free and open source under Apache 2.0. <a href="#risk">Use at your own risk</a>.</p>
+    </div>
+
+    <div>
+      <div class="demo-tabs" role="tablist" aria-label="Example questions">
+        <button type="button" role="tab" id="tab-a" aria-controls="panel-a" aria-selected="true">Which setting applies</button>
+        <button type="button" role="tab" id="tab-b" aria-controls="panel-b" aria-selected="false" tabindex="-1">Set on the device</button>
+        <button type="button" role="tab" id="tab-c" aria-controls="panel-c" aria-selected="false" tabindex="-1">Fleet overview</button>
+      </div>
+      <div class="chat">
+        <div role="tabpanel" id="panel-a" aria-labelledby="tab-a">
+          <p class="ask">Which keyboard layout applies on tc01, and where does it come from?</p>
+          <p class="tool">Tool used: <code>ums_effective_settings</code></p>
+          <p class="answer">On tc01 the keyboard layout is German (Switzerland). The value comes from a profile, the device's own value is overridden.</p>
+          <table>
+            <thead><tr><th>Source</th><th>Value</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>Profile "Keyboard CH", assigned to the directory Site-05</td><td>German (Switzerland)</td><td><span class="pill">applies</span></td></tr>
+              <tr><td>Set on the device itself</td><td>English (US)</td><td><span class="pill quiet">overridden</span></td></tr>
+            </tbody>
+          </table>
+          <p class="answer">In the Setup you find it under User Interface &gt; Input &gt; Keyboard.</p>
+          <p class="chat-note">Example with made-up data. igel-mcp supplies the data, your AI app words the answer.</p>
+        </div>
+        <div role="tabpanel" id="panel-b" aria-labelledby="tab-b" hidden>
+          <p class="ask">Which devices carry settings made on the device itself instead of in a profile?</p>
+          <p class="tool">Tool used: <code>ums_device_settings_report</code></p>
+          <p class="answer">Three devices carry settings of their own. Two of those settings are active, one is overridden by a profile.</p>
+          <table>
+            <thead><tr><th>Device</th><th>Setting</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>tc01</td><td>Keyboard layout: English (US)</td><td><span class="pill quiet">overridden</span></td></tr>
+              <tr><td>tc07</td><td>Time zone: Europe/Berlin</td><td><span class="pill">active</span></td></tr>
+              <tr><td>tc12</td><td>Display resolution: 1920 x 1080</td><td><span class="pill">active</span></td></tr>
+            </tbody>
+          </table>
+          <p class="chat-note">Example with made-up data. igel-mcp supplies the data, your AI app words the answer.</p>
+        </div>
+        <div role="tabpanel" id="panel-c" aria-labelledby="tab-c" hidden>
+          <p class="ask">How many devices does the UMS have, and how many are online?</p>
+          <p class="tool">Tools used: <code>ums_summary</code> <code>ums_os_versions</code></p>
+          <p class="answer">The UMS has 412 devices, 367 of them are online.</p>
+          <table>
+            <thead><tr><th>IGEL OS version</th><th>Devices</th></tr></thead>
+            <tbody>
+              <tr><td>12.10.1</td><td>389</td></tr>
+              <tr><td>Older versions</td><td>23</td></tr>
+            </tbody>
+          </table>
+          <p class="chat-note">Example with made-up data. igel-mcp supplies the data, your AI app words the answer.</p>
+        </div>
+      </div>
+      <!-- Recorded demo: when a real recording from the lab exists, add a fourth tab "Recording"
+           here with the video or GIF. Nothing is shown until then. -->
+    </div>
+  </div>
+  <div class="signal" aria-hidden="true">
+    <i></i>
+    <svg viewBox="0 0 96 44"><path d="M0 22 H26 L36 4 L52 40 L62 22 H96"/></svg>
+    <i></i>
+  </div>
+</div>
+
+<div class="apps">
+  <div class="wrap">Works with AI apps that can start a local MCP server: <strong>Claude Desktop</strong>, the <strong>ChatGPT</strong> desktop app or Codex, <strong>GitHub Copilot</strong> in VS Code or the Copilot CLI, <strong>Gemini CLI</strong>. Web-only assistants cannot.</div>
+</div>
+
+<section class="dots" id="questions">
+  <div class="wrap">
+    <h2>Questions it answers</h2>
+    <p class="intro">Every answer comes from a fixed read-only tool. Some of these are hard to find out in the UMS itself, for example which devices carry settings made on the device instead of in a profile.</p>
+    <ul class="questions">
+      <li><span class="q">Which keyboard layout applies on tc01, and where does it come from?</span><span class="t mono">ums_effective_settings</span></li>
+      <li><span class="q">Which devices carry settings made on the device itself instead of in a profile?</span><span class="t mono">ums_device_settings_report</span></li>
+      <li><span class="q">Which profile sets the wallpaper, where is the time zone configured?</span><span class="t mono">ums_find_setting</span></li>
+      <li><span class="q">Why do these two devices behave differently?</span><span class="t mono">ums_compare_devices</span></li>
+      <li><span class="q">What would a change to this profile touch?</span><span class="t mono">ums_profile_usage</span></li>
+      <li><span class="q">What is left lying around: unused profiles, empty directories, devices no profile reaches?</span><span class="t mono">ums_hygiene_report</span></li>
+      <li><span class="q">Is the fleet on one version, which devices are behind?</span><span class="t mono">ums_version_spread</span></li>
+      <li><span class="q">Which licenses expire in the next 30 days?</span><span class="t mono">ums_license_overview</span></li>
+      <li><span class="q">Which apps failed to install, and on which devices?</span><span class="t mono">ums_app_overview, ums_get_device</span></li>
+      <li><span class="q">Is tc02 reachable right now?</span><span class="t mono">imi_device_online</span></li>
+      <li><span class="q">How many devices are in Site-05, including all subdirectories?</span><span class="t mono">ums_directory_tree</span></li>
+      <li><span class="q">Document this UMS: directories, profiles, assignments, views.</span><span class="t">several tools, with the documentation template of the skill</span></li>
+    </ul>
+    <p style="margin:28px 0 0"><a href="https://github.com/rmagasi/igel-mcp#tools">All tools in the README</a></p>
+  </div>
+</section>
+
+<section class="plain" id="safety">
+  <div class="wrap">
+    <h2>Read-only by design</h2>
+    <p class="intro">igel-mcp reads the UMS database (PostgreSQL, SQL Server or the embedded database) and the IGEL Management Interface (IMI). It has no way to write to either.</p>
+    <div class="ledger">
+      <div class="does">
+        <h3>What it does</h3>
+        <ul>
+          <li>Reads the database through a role with SELECT only, in read-only sessions, behind a SQL check that lets exactly one SELECT through</li>
+          <li>Calls the IMI with GET only, on a list of documented resources, plus login and logout</li>
+          <li>Masks encrypted settings such as Wi-Fi keys in every result</li>
+          <li>Puts a statement timeout and a row cap on every query</li>
+          <li>Offers only the tools of the sources you configured</li>
+        </ul>
+      </div>
+      <div class="never">
+        <h3>What it never does</h3>
+        <ul>
+          <li>Change the UMS, its database or a device</li>
+          <li>Install anything on the devices</li>
+          <li>Hand out keys, passwords, tokens or license keys. These columns are locked in the database or refused by igel-mcp</li>
+          <li>Request the IMI <code>shadow</code> facet, which hands out the credentials for VNC remote control</li>
+          <li>Offer the login history unless you switch it on. It is personal data and off by default</li>
+          <li>Send telemetry or check for updates</li>
+        </ul>
+      </div>
+    </div>
+    <div class="notes">
+      <div>
+        <h3>What leaves your network</h3>
+        <p>igel-mcp itself talks only to your UMS database and your UMS. The AI app you connect sends the tool results to its AI provider, like everything else in the conversation. Depending on your questions that includes device names, IP and MAC addresses, serial numbers, profile names and their settings.</p>
+        <p><a href="https://github.com/rmagasi/igel-mcp#what-leaves-your-network">The full list in the README</a></p>
+      </div>
+      <div>
+        <h3>Good to know before you start</h3>
+        <p>Direct database access is not supported by IGEL. Use a dedicated read-only role, and at customers only with the database owner's approval.</p>
+        <p>The database role reads the whole UMS except the locked secrets, so database mode is for full UMS administrators. For everyone else there is the permission-bound mode: IMI tools only, under the person's own UMS account.</p>
+        <p><a href="https://github.com/rmagasi/igel-mcp#safety">Safety in the README</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="dots" id="setup">
+  <div class="wrap">
+    <h2>Set up with a wizard</h2>
+    <p class="intro">For the most common case, a Windows admin PC with an AI app and the UMS on SQL Server, setup takes about ten minutes. There is no config file to edit, and passwords go to the Windows Credential Manager.</p>
+    <div class="setup">
+      <ol class="steps">
+        <li><strong>Install</strong>Download the setup from the newest release and run it. It installs igel-mcp and the setup wizard, nothing else, no restart.</li>
+        <li><strong>Run the setup wizard</strong>Confirm the own-risk notice, choose the data source, test the connection, pick your AI apps. Each app gets an entry named <code>igel</code>, other entries stay.</li>
+        <li><strong>Restart the AI app</strong>Quit it completely and start it again, so it finds igel-mcp.</li>
+        <li><strong>Ask</strong>"How many devices does the UMS have, and how many are online?"</li>
+      </ol>
+      <div>
+        <div class="shots-tabs" role="tablist" aria-label="Setup wizard pictures">
+          <button type="button" role="tab" id="shot-1" aria-controls="shot-panel" aria-selected="true" data-src="img/wizard-data-source.png" data-w="970" data-h="992" data-cap="First page: the own-risk notice, the data source and the switches for IMI and login history.">Data source</button>
+          <button type="button" role="tab" id="shot-2" aria-controls="shot-panel" aria-selected="false" tabindex="-1" data-src="img/wizard-ai-apps.png" data-w="954" data-h="1018" data-cap="AI apps: the apps found on the PC are switched on.">AI apps</button>
+          <button type="button" role="tab" id="shot-3" aria-controls="shot-panel" aria-selected="false" tabindex="-1" data-src="img/wizard-server-role.png" data-w="970" data-h="939" data-cap="On the UMS server: server mode for AI apps on other PCs.">Server mode</button>
+          <button type="button" role="tab" id="shot-4" aria-controls="shot-panel" aria-selected="false" tabindex="-1" data-src="img/wizard-server-clients.png" data-w="984" data-h="892" data-cap="Server mode: every admin PC or person gets a token of its own.">Clients</button>
+          <button type="button" role="tab" id="shot-5" aria-controls="shot-panel" aria-selected="false" tabindex="-1" data-src="img/wizard-server-network.png" data-w="986" data-h="893" data-cap="Server mode: the port, and a firewall rule for the admin PCs only.">Port and firewall</button>
+        </div>
+        <figure class="shot" id="shot-panel" role="tabpanel" aria-labelledby="shot-1">
+          <img id="shot-img" src="img/wizard-data-source.png" width="970" height="992" alt="Setup wizard of igel-mcp, page Data source">
+          <figcaption id="shot-cap">First page: the own-risk notice, the data source and the switches for IMI and login history.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <h3 style="margin-top:72px">Which setup fits your UMS</h3>
+    <p class="intro" style="margin-bottom:24px">igel-mcp runs in one of two places: on your admin PC next to the AI app, or on the UMS server in server mode. Where your UMS keeps its database decides which one you need.</p>
+    <div class="scroll">
+      <table class="table">
+        <thead><tr><th>Your UMS</th><th>Where igel-mcp runs</th></tr></thead>
+        <tbody>
+          <tr><td>Database on SQL Server or PostgreSQL</td><td>On your admin PC, next to your AI app</td></tr>
+          <tr><td>Embedded database, no external database</td><td>On the UMS server, as a service. The AI app on your PC connects over HTTPS</td></tr>
+          <tr><td>Any UMS with a Standard license or higher, no database access wanted</td><td>On your admin PC, IMI only</td></tr>
+          <tr><td>Users who are not full UMS administrators</td><td>IMI only, each with their own UMS account</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:20px 0 0">The database gives the most detail, the IMI applies the UMS administrator permissions and can check live whether a device is reachable. Both together work best. <a href="https://github.com/rmagasi/igel-mcp#which-setup-fits">More in the README</a></p>
+  </div>
+</section>
+
+<section class="plain" id="install">
+  <div class="wrap">
+    <h2>Install</h2>
+    <p class="intro">All files are on the release page on GitHub. The installer and the wizard need Windows 11 or Windows Server 2025, x64. On Linux and macOS igel-mcp runs with Python 3.10 or later and is set up by hand.</p>
+    <div class="install">
+      <div>
+        <h3>Windows, setup.exe</h3>
+        <div><p>Recommended. Installs igel-mcp and the setup wizard, no Python needed.</p><p><a href="https://github.com/rmagasi/igel-mcp/releases">igel-mcp-&lt;version&gt;-setup.exe on the release page</a></p></div>
+      </div>
+      <div>
+        <h3>Windows, MSI</h3>
+        <div><p>For software deployment with Intune or Configuration Manager, per machine. Each user then runs "Configure igel-mcp" once.</p><pre>msiexec /i igel-mcp-&lt;version&gt;-x64.msi /qn</pre></div>
+      </div>
+      <div>
+        <h3>Windows, ZIP</h3>
+        <div><p>No installation. Unpack <code>igel-mcp-&lt;version&gt;-windows-x64.zip</code>, it holds <code>igel-mcp.exe</code> and <code>igel-mcp-configure.exe</code>.</p></div>
+      </div>
+      <div>
+        <h3>With Python</h3>
+        <div><p>Linux, macOS and Windows, with <a href="https://docs.astral.sh/uv/">uv</a>. Add the extras you need: <code>mssql</code> for SQL Server, <code>derby</code> for the embedded database. PostgreSQL needs no extra.</p><pre>uv tool install "igel-mcp[mssql] @ git+https://github.com/rmagasi/igel-mcp"</pre></div>
+      </div>
+    </div>
+    <div class="callout">
+      <p><strong>The Windows files are not signed yet.</strong> Windows shows "Windows protected your PC": More info, then Run anyway. Check your download against the <code>SHA256SUMS</code> file of the release. Why, and how signing will work: <a href="https://github.com/rmagasi/igel-mcp/blob/main/docs/code-signing-policy.md">Code signing policy</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="dots" id="docs">
+  <div class="wrap two">
+    <div>
+      <h2>Documentation</h2>
+      <p class="intro" style="margin-bottom:20px">The documentation lives in the repository on GitHub for now.</p>
+      <ul class="doclist">
+        <li><a href="https://github.com/rmagasi/igel-mcp#readme">README</a><span>Prerequisites, quick start, tools, server mode</span></li>
+        <li><a href="https://github.com/rmagasi/igel-mcp/blob/main/docs/setup-by-hand.md">Setup by hand</a><span>Every step without the wizard: SQL Server, PostgreSQL, the embedded database, the IMI, Linux</span></li>
+        <li><a href="https://github.com/rmagasi/igel-mcp/blob/main/docs/ai-apps.md">Connect AI apps</a><span>The entry for Claude Desktop, ChatGPT, GitHub Copilot and Gemini CLI</span></li>
+        <li><a href="https://github.com/rmagasi/igel-mcp/blob/main/docs/configuration.md">Configuration</a><span>Every setting of the env file</span></li>
+        <li><a href="https://github.com/rmagasi/igel-mcp/blob/main/docs/troubleshooting.md">Troubleshooting</a><span>Messages you may see and what to do</span></li>
+        <li><a href="https://github.com/rmagasi/igel-mcp/blob/main/CHANGELOG.md">Changelog</a><span>What changed in each version</span></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Tested with</h2>
+      <p class="intro" style="margin-bottom:20px">In a lab, not yet against a large real fleet.</p>
+      <div class="scroll">
+        <table class="table">
+          <tbody>
+            <tr><th scope="row">UMS</th><td>12.15.100 on Windows Server 2025 and on Ubuntu 24.04</td></tr>
+            <tr><th scope="row">Database</th><td>SQL Server 2025, PostgreSQL 16, the embedded database</td></tr>
+            <tr><th scope="row">IGEL OS</th><td>12.10.1, three virtual devices</td></tr>
+            <tr><th scope="row">AI apps</th><td>Claude Desktop by hand. The entries for ChatGPT, GitHub Copilot and Gemini CLI are written as their vendors document, less tested</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin:20px 0 0">Not tested: other UMS versions, SQL Server 2017 to 2022, UMS High Availability and Distributed UMS, IGEL Cloud Gateway. On another UMS version the database tools say so in every answer. <a href="https://github.com/rmagasi/igel-mcp#tested-with">Details in the README</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="plain risk" id="risk">
+  <div class="wrap">
+    <h2>Use at your own risk</h2>
+    <p>This is the first release, a preview, not production ready. Expect issues, and please <a href="https://github.com/rmagasi/igel-mcp/issues">report them</a> so they get fixed.</p>
+    <p>igel-mcp is a personal open-source project, built and tested in a lab in the author's own time. It is not a product of IGEL Technology, Anthropic, OpenAI, Microsoft or Google, and none of them support it.</p>
+    <ul>
+      <li>This content is without any warranty or support by IGEL Technology.</li>
+      <li>The software is provided "as is", without warranty of any kind. The terms that apply are sections 7 and 8 of the Apache License 2.0.</li>
+      <li>Test in non-production environment and have backups and a plan to restore from backup.</li>
+    </ul>
+    <p>Try it in a lab first, check what your AI provider does with the data, and follow your organisation's rules before you point it at a production UMS. <a href="https://github.com/rmagasi/igel-mcp#license-and-disclaimer">The full disclaimer in the README</a></p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <nav aria-label="Project links">
+      <a href="https://github.com/rmagasi/igel-mcp">GitHub</a>
+      <a href="https://github.com/rmagasi/igel-mcp/releases">Releases</a>
+      <a href="https://github.com/rmagasi/igel-mcp/issues">Report an issue</a>
+      <a href="https://github.com/rmagasi/igel-mcp/blob/main/LICENSE">Apache License 2.0</a>
+      <a href="https://robertmagasi.com">EUC Insights blog</a>
+    </nav>
+    <p class="legal">Not affiliated with or endorsed by IGEL Technology GmbH. IGEL is a trademark of IGEL Technology GmbH. Claude, ChatGPT, GitHub Copilot and Gemini are trademarks of their owners.</p>
+    <p>igel-mcp is a personal open-source project by Robert Magasi. This site sets no cookies and loads no fonts or scripts from other servers. Your browser asks GitHub once for the number of the newest release.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  /* Tabs: example chat and wizard pictures. Arrow keys move between tabs. */
+  function tabs(list, onSelect) {
+    var items = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+    function select(tab, focus) {
+      items.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.tabIndex = on ? 0 : -1;
+      });
+      if (focus) tab.focus();
+      onSelect(tab, items);
+    }
+    items.forEach(function (t, i) {
+      t.addEventListener("click", function () { select(t, false); });
+      t.addEventListener("keydown", function (e) {
+        var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        select(items[(i + d + items.length) % items.length], true);
+      });
+    });
+  }
+  var demo = document.querySelector(".demo-tabs");
+  if (demo) tabs(demo, function (tab, items) {
+    items.forEach(function (t) {
+      document.getElementById(t.getAttribute("aria-controls")).hidden = t !== tab;
+    });
+  });
+  var shots = document.querySelector(".shots-tabs");
+  if (shots) tabs(shots, function (tab) {
+    var img = document.getElementById("shot-img");
+    img.src = tab.getAttribute("data-src");
+    img.width = tab.getAttribute("data-w");
+    img.height = tab.getAttribute("data-h");
+    img.alt = "Setup wizard of igel-mcp, page " + tab.textContent;
+    document.getElementById("shot-cap").textContent = tab.getAttribute("data-cap");
+    document.getElementById("shot-panel").setAttribute("aria-labelledby", tab.id);
+  });
+
+  /* Theme switch */
+  var btn = document.getElementById("theme");
+  function label() {
+    btn.textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "Light" : "Dark";
+  }
+  label();
+  btn.addEventListener("click", function () {
+    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("igel-mcp-theme", next); } catch (e) {}
+    label();
+  });
+
+  /* Newest release: show the version and link the setup.exe directly.
+     The list is used, not "latest", because GitHub's "latest" leaves out pre-releases.
+     If GitHub does not answer, the button keeps pointing to the release page. */
+  if (window.fetch) {
+    fetch("https://api.github.com/repos/rmagasi/igel-mcp/releases?per_page=5", { headers: { Accept: "application/vnd.github+json" } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (list) {
+        if (!Array.isArray(list)) return;
+        var rel = list.filter(function (x) { return x && !x.draft && x.tag_name; })[0];
+        if (!rel) return;
+        var v = String(rel.tag_name).replace(/^v/, "");
+        if (!/^[0-9]+(\.[0-9]+){1,3}$/.test(v)) return;
+        document.getElementById("version").textContent = "Version " + v;
+        var setup = (rel.assets || []).filter(function (a) { return /-setup\.exe$/.test(a.name || ""); })[0];
+        var url = setup && setup.browser_download_url;
+        if (url && url.indexOf("https://github.com/rmagasi/igel-mcp/releases/download/") === 0) {
+          var a = document.getElementById("download");
+          a.href = url;
+          a.textContent = "Download " + v + " for Windows";
+        }
+      })
+      .catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>

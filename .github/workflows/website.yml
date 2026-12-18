@@ -1,0 +1,58 @@
+# Publishes the project website (website/) to GitHub Pages, https://igel-mcp.com.
+# The wizard pictures and the logo are copied from docs/img and assets/brand at
+# deploy time, so no picture exists twice in the repository.
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "website/**"
+      - "docs/img/wizard-*.png"
+      - "assets/brand/**"
+      - ".github/workflows/website.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7
+      - name: Assemble the site
+        run: |
+          set -euo pipefail
+          mkdir -p _site/img _site/assets
+          cp -r website/. _site/
+          for f in data-source ai-apps server-role server-clients server-network; do
+            cp "docs/img/wizard-$f.png" _site/img/
+          done
+          cp assets/brand/igel-mcp.svg assets/brand/igel-mcp-256.png assets/brand/igel-mcp.ico _site/assets/
+          # every picture the page names must be in the site
+          for f in $(grep -oE '(img|assets)/[A-Za-z0-9._-]+\.(png|svg|ico)' _site/index.html | sort -u); do
+            test -f "_site/$f" || { echo "missing: $f"; exit 1; }
+          done
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf   # v5.0.1
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write      # publish to GitHub Pages
+      id-token: write   # GitHub Pages checks where the deployment comes from
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346   # v5.0.1
