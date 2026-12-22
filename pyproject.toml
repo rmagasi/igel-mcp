@@ -2,7 +2,7 @@
 name = "igel-mcp"
 version = "0.1.2"
 description = "Read-only MCP server for IGEL UMS and IGEL OS endpoints"
-readme = "README.md"
+dynamic = ["readme"]   # README.md with absolute links, made by hatch_build.py
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Robert Magasi" }]
@@ -36,6 +36,8 @@ windows = ["pywin32>=306; sys_platform == 'win32'"]
 web = ["pywebview>=5.3"]   # the setup wizard on Linux and macOS (needs GTK or Qt there)
 
 [project.urls]
+Homepage = "https://igel-mcp.com"
+Documentation = "https://igel-mcp.com/docs/"
 Repository = "https://github.com/rmagasi/igel-mcp"
 Issues = "https://github.com/rmagasi/igel-mcp/issues"
 Changelog = "https://github.com/rmagasi/igel-mcp/blob/main/CHANGELOG.md"
@@ -49,6 +51,14 @@ igel-mcp-configure = "igel_mcp.wizard_web:main"
 [build-system]
 requires = ["hatchling>=1.26"]
 build-backend = "hatchling.build"
+
+[tool.hatch.metadata.hooks.custom]
+path = "hatch_build.py"
+
+# The source package for PyPI: the code, the tests and the docs, without the
+# website, the pictures and the Windows installer sources.
+[tool.hatch.build.targets.sdist]
+exclude = ["/.github", "/assets", "/docs/img", "/packaging", "/website", "/glama.json"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/igel_mcp"]

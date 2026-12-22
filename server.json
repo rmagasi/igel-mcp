@@ -1,0 +1,94 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.rmagasi/igel-mcp",
+  "title": "igel-mcp",
+  "description": "Read-only MCP server for IGEL UMS and IGEL OS 12: devices, effective settings, profiles, licenses.",
+  "repository": {
+    "url": "https://github.com/rmagasi/igel-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://igel-mcp.com",
+  "version": "0.1.2",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "igel-mcp",
+      "version": "0.1.2",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "IGEL_MCP_DB_TYPE",
+          "description": "UMS database type: postgres, mssql or derby (embedded database)",
+          "format": "string",
+          "isRequired": false,
+          "default": "postgres",
+          "choices": [
+            "postgres",
+            "mssql",
+            "derby"
+          ]
+        },
+        {
+          "name": "IGEL_MCP_DB_HOST",
+          "description": "Database server, for SQL Server also host\\instance",
+          "format": "string",
+          "isRequired": false
+        },
+        {
+          "name": "IGEL_MCP_DB_PORT",
+          "description": "Database port: 5432 for PostgreSQL, 1433 for SQL Server, 1528 for the embedded database",
+          "format": "string",
+          "isRequired": false,
+          "default": "5432"
+        },
+        {
+          "name": "IGEL_MCP_DB_NAME",
+          "description": "Database name",
+          "format": "string",
+          "isRequired": false
+        },
+        {
+          "name": "IGEL_MCP_DB_SCHEMA",
+          "description": "UMS schema",
+          "format": "string",
+          "isRequired": false,
+          "default": "rmlogin"
+        },
+        {
+          "name": "IGEL_MCP_DB_USER",
+          "description": "The read-only database role for igel-mcp",
+          "format": "string",
+          "isRequired": false
+        },
+        {
+          "name": "IGEL_MCP_DB_PASSWORD",
+          "description": "Password of the read-only database role",
+          "format": "string",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "IGEL_MCP_IMI_URL",
+          "description": "UMS address with port 8443 for the IGEL Management Interface, https only",
+          "format": "string",
+          "isRequired": false
+        },
+        {
+          "name": "IGEL_MCP_IMI_USER",
+          "description": "UMS administrator account for igel-mcp",
+          "format": "string",
+          "isRequired": false
+        },
+        {
+          "name": "IGEL_MCP_IMI_PASSWORD",
+          "description": "Password of that UMS administrator account",
+          "format": "string",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

@@ -2,6 +2,12 @@
 
 All notable changes to igel-mcp. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Prepared for PyPI and the official MCP Registry.** The package description for PyPI, a `server.json` for the registry and a publish workflow are in the repository. Nothing is published yet, the workflow stays switched off until a release turns it on.
+
 ## [0.1.2] - 2026-12-18
 
 ### Fixed

@@ -25,3 +25,13 @@ jobs:
         run: uv run --locked --python ${{ matrix.python }} --extra dev --extra mssql --extra windows pytest -q -p no:cacheprovider tests/unit
       - name: No names or addresses from a real environment in the tree
         run: uv run --locked --python ${{ matrix.python }} --extra dev python tools/check_tree.py
+
+  # what a release uploads to PyPI: builds, has the right content, installs and starts
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d   # v10.4.0
+      - name: The package builds, installs and starts
+        run: uv run --no-project --python 3.12 tools/check_package.py
