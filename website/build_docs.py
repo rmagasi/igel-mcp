@@ -193,7 +193,7 @@ def landing_entries(page: str) -> list[dict[str, str]]:
         heading = re.search(r"<h2[^>]*>(.*?)</h2>", section.group(2), flags=re.DOTALL)
         if heading:
             entries.append({"p": "Home", "h": plain(heading.group(1)), "w": "Home", "u": f"#{section.group(1)}",
-                            "c": plain(section.group(2).replace(heading.group(0), "", 1))})
+                            "c": plain(re.sub(r'<p class="eyebrow">.*?</p>', "", section.group(2)).replace(heading.group(0), "", 1))})
     return entries
 
 
@@ -367,6 +367,10 @@ class Builder:
             spec = PAGES[i][1].partition("#")[0]
             nxt = f'<span>Next: <a href="{root}docs/{order[i + 1]}/">{html.escape(PAGES[i + 1][2])}</a></span>' if i + 1 < len(order) else ""
             foot = f'<div class="pagefoot"><a href="{REPO_URL}/blob/main/{spec}">This page on GitHub</a>{nxt}</div>'
+        crumbs = ""
+        if slug:
+            group = next(g for g, pages in NAV if any(s == slug for s, _, _, _ in pages))
+            crumbs = f'<p class="crumbs"><a href="{root}docs/">Docs</a> <span class="pill">{html.escape(group)}</span></p>'
         full_title = f"{title} - igel-mcp docs" if slug else "Documentation - igel-mcp"
         nav_html = "".join(nav)
         return f"""<!doctype html>
@@ -412,7 +416,7 @@ class Builder:
 <div class="shell">
 <aside class="side"><details class="menu"><summary>All docs pages</summary></details><nav aria-label="Docs pages">{nav_html}</nav></aside>
 <main class="doc" id="main">
-{body}
+{crumbs}{body}
 {foot}
 </main>
 {toc_html}

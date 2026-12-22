@@ -195,6 +195,11 @@ code, .mono { font-family: var(--mono); font-size: .86em; }
 .chat td { padding: 7px 8px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 .chat tr:last-child td { border-bottom: 0; }
 .pill { display: inline-block; font-size: 12.5px; padding: 1px 8px; border-radius: 999px; background: var(--tint); color: var(--tint-fg); white-space: nowrap; }
+/* Badge above a heading, and the tag in the code font for short facts such as a tool name */
+.eyebrow { margin: 0 0 14px; line-height: 1; }
+.eyebrow .pill { font-size: 14px; line-height: 1.5; padding: 3px 12px; }
+.tag-mono { display: inline-block; font-family: var(--mono); font-size: 12px; line-height: 1.6; font-variant-ligatures: none;
+  padding: 3px 9px; border-radius: 999px; background: var(--tint); color: var(--tint-fg); overflow-wrap: anywhere; }
 .pill.quiet { background: var(--code-bg); color: var(--muted); }
 .chat-note { margin: auto 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 .demo-video { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: #ffffff; }
@@ -214,7 +219,7 @@ h3 { font-family: var(--display); font-weight: 600; font-size: 1.15rem; letter-s
 
 /* Questions */
 .questions { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; }
-.questions li { padding: 16px 0; border-top: 1px solid var(--line); display: grid; gap: 4px; }
+.questions li { padding: 16px 0; border-top: 1px solid var(--line); display: grid; gap: 8px; align-content: start; }
 .questions .q { font-size: 1.04rem; }
 .questions .t { color: var(--muted); font-size: 13.5px; }
 
@@ -437,20 +442,21 @@ footer p { margin: 0; max-width: 62em; }
 
 <section class="dots" id="questions">
   <div class="wrap">
+    <p class="eyebrow"><span class="pill">Questions</span></p>
     <h2>Questions it answers</h2>
     <p class="intro">Every answer comes from a fixed read-only tool. Some of these are hard to find out in the UMS itself, for example which devices carry settings made on the device instead of in a profile.</p>
     <ul class="questions">
-      <li><span class="q">Which keyboard layout applies on tc01, and where does it come from?</span><span class="t mono">ums_effective_settings</span></li>
-      <li><span class="q">Which devices carry settings made on the device itself instead of in a profile?</span><span class="t mono">ums_device_settings_report</span></li>
-      <li><span class="q">Which profile sets the wallpaper, where is the time zone configured?</span><span class="t mono">ums_find_setting</span></li>
-      <li><span class="q">Why do these two devices behave differently?</span><span class="t mono">ums_compare_devices</span></li>
-      <li><span class="q">What would a change to this profile touch?</span><span class="t mono">ums_profile_usage</span></li>
-      <li><span class="q">What is left lying around: unused profiles, empty directories, devices no profile reaches?</span><span class="t mono">ums_hygiene_report</span></li>
-      <li><span class="q">Is the fleet on one version, which devices are behind?</span><span class="t mono">ums_version_spread</span></li>
-      <li><span class="q">Which licenses expire in the next 30 days?</span><span class="t mono">ums_license_overview</span></li>
-      <li><span class="q">Which apps failed to install, and on which devices?</span><span class="t mono">ums_app_overview, ums_get_device</span></li>
-      <li><span class="q">Is tc02 reachable right now?</span><span class="t mono">imi_device_online</span></li>
-      <li><span class="q">How many devices are in Site-05, including all subdirectories?</span><span class="t mono">ums_directory_tree</span></li>
+      <li><span class="q">Which keyboard layout applies on tc01, and where does it come from?</span><span class="t"><span class="tag-mono">ums_effective_settings</span></span></li>
+      <li><span class="q">Which devices carry settings made on the device itself instead of in a profile?</span><span class="t"><span class="tag-mono">ums_device_settings_report</span></span></li>
+      <li><span class="q">Which profile sets the wallpaper, where is the time zone configured?</span><span class="t"><span class="tag-mono">ums_find_setting</span></span></li>
+      <li><span class="q">Why do these two devices behave differently?</span><span class="t"><span class="tag-mono">ums_compare_devices</span></span></li>
+      <li><span class="q">What would a change to this profile touch?</span><span class="t"><span class="tag-mono">ums_profile_usage</span></span></li>
+      <li><span class="q">What is left lying around: unused profiles, empty directories, devices no profile reaches?</span><span class="t"><span class="tag-mono">ums_hygiene_report</span></span></li>
+      <li><span class="q">Is the fleet on one version, which devices are behind?</span><span class="t"><span class="tag-mono">ums_version_spread</span></span></li>
+      <li><span class="q">Which licenses expire in the next 30 days?</span><span class="t"><span class="tag-mono">ums_license_overview</span></span></li>
+      <li><span class="q">Which apps failed to install, and on which devices?</span><span class="t"><span class="tag-mono">ums_app_overview</span> <span class="tag-mono">ums_get_device</span></span></li>
+      <li><span class="q">Is tc02 reachable right now?</span><span class="t"><span class="tag-mono">imi_device_online</span></span></li>
+      <li><span class="q">How many devices are in Site-05, including all subdirectories?</span><span class="t"><span class="tag-mono">ums_directory_tree</span></span></li>
       <li><span class="q">Document this UMS: directories, profiles, assignments, views.</span><span class="t">several tools, with the documentation template of the skill</span></li>
     </ul>
     <p style="margin:28px 0 0"><a href="docs/tools/#tools">All tools in the docs</a></p>
@@ -459,6 +465,7 @@ footer p { margin: 0; max-width: 62em; }
 
 <section class="plain" id="safety">
   <div class="wrap">
+    <p class="eyebrow"><span class="pill">Safety</span></p>
     <h2>Read-only by design</h2>
     <p class="intro">igel-mcp reads the UMS database (PostgreSQL, SQL Server or the embedded database) and the IGEL Management Interface (IMI). It has no way to write to either.</p>
     <div class="ledger">
@@ -502,6 +509,7 @@ footer p { margin: 0; max-width: 62em; }
 
 <section class="dots" id="setup">
   <div class="wrap">
+    <p class="eyebrow"><span class="pill">Setup</span></p>
     <h2>Set up with a wizard</h2>
     <p class="intro">For the most common case, a Windows admin PC with an AI app and the UMS on SQL Server, setup takes about ten minutes. There is no config file to edit, and passwords go to the Windows Credential Manager.</p>
     <div class="setup">
@@ -545,6 +553,7 @@ footer p { margin: 0; max-width: 62em; }
 
 <section class="plain" id="install">
   <div class="wrap">
+    <p class="eyebrow"><span class="pill">Windows, Linux and macOS</span></p>
     <h2>Install</h2>
     <p class="intro">All files are on the release page on GitHub. The installer and the wizard need Windows 11 or Windows Server 2025, x64. On Linux and macOS igel-mcp runs with Python 3.10 or later and is set up by hand.</p>
     <div class="install">
@@ -574,6 +583,7 @@ footer p { margin: 0; max-width: 62em; }
 <section class="dots" id="docs">
   <div class="wrap two">
     <div>
+      <p class="eyebrow"><span class="pill">Docs</span></p>
       <h2>Documentation</h2>
       <p class="intro" style="margin-bottom:20px">Every page is here on the site and in the repository on GitHub.</p>
       <ul class="doclist">
@@ -588,6 +598,7 @@ footer p { margin: 0; max-width: 62em; }
       </ul>
     </div>
     <div>
+      <p class="eyebrow"><span class="pill">Lab</span></p>
       <h2>Tested with</h2>
       <p class="intro" style="margin-bottom:20px">In a lab, not yet against a large real fleet.</p>
       <div class="scroll">
@@ -607,6 +618,7 @@ footer p { margin: 0; max-width: 62em; }
 
 <section class="plain risk" id="risk">
   <div class="wrap">
+    <p class="eyebrow"><span class="pill">Preview</span></p>
     <h2>Use at your own risk</h2>
     <p>This is the first release, a preview, not production ready. Expect issues, and please <a href="https://github.com/rmagasi/igel-mcp/issues">report them</a> so they get fixed.</p>
     <p>igel-mcp is a personal open-source project, built and tested in a lab in the author's own time. It is not a product of IGEL Technology, Anthropic, OpenAI, Microsoft or Google, and none of them support it.</p>
