@@ -274,9 +274,11 @@ def fetch_certificate(url: str, timeout: float = 10) -> CertInfo:
     parts = urlsplit(url)
     host, port = parts.hostname or "", parts.port or 443
     trusted, name_ok = True, True
+    verifying = ssl.create_default_context()
+    verifying.minimum_version = ssl.TLSVersion.TLSv1_2
     try:
         with socket.create_connection((host, port), timeout=timeout) as raw:
-            with ssl.create_default_context().wrap_socket(raw, server_hostname=host):
+            with verifying.wrap_socket(raw, server_hostname=host):
                 pass
     except ssl.SSLCertVerificationError as exc:
         if "mismatch" in str(exc).lower():     # trusted chain, wrong name in the address
@@ -284,7 +286,8 @@ def fetch_certificate(url: str, timeout: float = 10) -> CertInfo:
             trusted = _trusted_ignoring_name(host, port, timeout)
         else:
             trusted = False
-    ctx = ssl.create_default_context()
+    ctx = ssl.create_default_context()   # reads the certificate to show it, trusts nothing yet
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
     ctx.check_hostname = False
     ctx.verify_mode = ssl.CERT_NONE
     with socket.create_connection((host, port), timeout=timeout) as raw:
@@ -321,6 +324,7 @@ def _host_matches(host: str, names: tuple[str, ...]) -> bool:
 
 def _trusted_ignoring_name(host: str, port: int, timeout: float) -> bool:
     ctx = ssl.create_default_context()
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
     ctx.check_hostname = False
     try:
         with socket.create_connection((host, port), timeout=timeout) as raw:

@@ -10,7 +10,6 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import functools
-import hashlib
 import inspect
 import json
 import os
@@ -95,15 +94,16 @@ _imi: ImiClient | None = None
 F = TypeVar("F", bound=Callable[..., Any])
 
 
-_IMI_ACCOUNTS: "OrderedDict[str, ImiClient]" = OrderedDict()
+_IMI_ACCOUNTS: "OrderedDict[tuple[str, str], ImiClient]" = OrderedDict()
 _IMI_ACCOUNTS_LOCK = threading.Lock()
 _IMI_ACCOUNTS_MAX = 32
 
 
 def _imi_for_account(user: str, password: str) -> ImiClient:
     """One IMI session per UMS account a permission-bound client sends, kept in
-    a small LRU cache keyed by a hash of the credentials."""
-    key = hashlib.sha256(f"{user}\0{password}".encode("utf-8")).hexdigest()
+    a small LRU cache. The key is the account itself: it lives only in this
+    process, next to the session that holds the same account anyway."""
+    key = (user, password)
     with _IMI_ACCOUNTS_LOCK:
         client = _IMI_ACCOUNTS.get(key)
         if client is not None:

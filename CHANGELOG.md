@@ -12,6 +12,10 @@ All notable changes to igel-mcp. The format follows [Keep a Changelog](https://k
 
 - **Tool descriptions say which source a tool reads and when to prefer it.** The `ums_` tools read the UMS database, the `imi_` tools go through the UMS and show only what the UMS account may see. Where both offer the same thing, each description now names its counterpart, so an AI app picks the right one. Sixteen descriptions are rewritten, among them the directory, profile and firmware tools.
 
+### Security
+
+- **Findings of the first code scan.** The certificate check of the setup names TLS 1.2 as its minimum (Python already used that minimum). The server no longer hashes a permission-bound client's UMS account for its session cache, the account itself is the key and stays in memory only.
+
 ## [0.1.2] - 2026-12-18
 
 ### Fixed

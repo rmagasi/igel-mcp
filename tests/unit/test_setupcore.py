@@ -137,6 +137,7 @@ def test_fetch_and_trust_certificate(tls_server, tmp_path):
     assert not info.trusted_already and "CN=localhost" in info.subject and len(info.sha256) == 64
     saved = sc.save_certificate(info.pem, tmp_path / "s.env")
     ctx = ssl.create_default_context(cafile=str(saved))
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
     ctx.verify_flags |= ssl.VERIFY_X509_PARTIAL_CHAIN
     with socket.create_connection(("localhost", port), timeout=5) as raw:
         with ctx.wrap_socket(raw, server_hostname="localhost") as tls:
