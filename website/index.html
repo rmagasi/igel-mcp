@@ -268,7 +268,7 @@ footer p { margin: 0; max-width: 62em; }
       <a href="#safety">Safety</a>
       <a href="#setup">Setup</a>
       <a href="#install">Install</a>
-      <a href="#docs">Docs</a>
+      <a href="docs/">Docs</a>
       <a href="https://github.com/rmagasi/igel-mcp">GitHub</a>
     </nav>
     <button class="theme" type="button" id="theme" aria-label="Switch between light and dark">Dark</button>
@@ -371,7 +371,7 @@ footer p { margin: 0; max-width: 62em; }
       <li><span class="q">How many devices are in Site-05, including all subdirectories?</span><span class="t mono">ums_directory_tree</span></li>
       <li><span class="q">Document this UMS: directories, profiles, assignments, views.</span><span class="t">several tools, with the documentation template of the skill</span></li>
     </ul>
-    <p style="margin:28px 0 0"><a href="https://github.com/rmagasi/igel-mcp#tools">All tools in the README</a></p>
+    <p style="margin:28px 0 0"><a href="docs/tools/#tools">All tools in the docs</a></p>
   </div>
 </section>
 
@@ -406,13 +406,13 @@ footer p { margin: 0; max-width: 62em; }
       <div>
         <h3>What leaves your network</h3>
         <p>igel-mcp itself talks only to your UMS database and your UMS. The AI app you connect sends the tool results to its AI provider, like everything else in the conversation. Depending on your questions that includes device names, IP and MAC addresses, serial numbers, profile names and their settings.</p>
-        <p><a href="https://github.com/rmagasi/igel-mcp#what-leaves-your-network">The full list in the README</a></p>
+        <p><a href="docs/safety/#what-leaves-your-network">The full list in the docs</a></p>
       </div>
       <div>
         <h3>Good to know before you start</h3>
         <p>Direct database access is not supported by IGEL. Use a dedicated read-only role, and at customers only with the database owner's approval.</p>
         <p>The database role reads the whole UMS except the locked secrets, so database mode is for full UMS administrators. For everyone else there is the permission-bound mode: IMI tools only, under the person's own UMS account.</p>
-        <p><a href="https://github.com/rmagasi/igel-mcp#safety">Safety in the README</a></p>
+        <p><a href="docs/safety/">Safety in the docs</a></p>
       </div>
     </div>
   </div>
@@ -457,7 +457,7 @@ footer p { margin: 0; max-width: 62em; }
         </tbody>
       </table>
     </div>
-    <p style="margin:20px 0 0">The database gives the most detail, the IMI applies the UMS administrator permissions and can check live whether a device is reachable. Both together work best. <a href="https://github.com/rmagasi/igel-mcp#which-setup-fits">More in the README</a></p>
+    <p style="margin:20px 0 0">The database gives the most detail, the IMI applies the UMS administrator permissions and can check live whether a device is reachable. Both together work best. <a href="docs/get-started/#which-setup-fits">More in the docs</a></p>
   </div>
 </section>
 
@@ -484,7 +484,7 @@ footer p { margin: 0; max-width: 62em; }
       </div>
     </div>
     <div class="callout">
-      <p><strong>The Windows files are not signed yet.</strong> Windows shows "Windows protected your PC": More info, then Run anyway. Check your download against the <code>SHA256SUMS</code> file of the release. Why, and how signing will work: <a href="https://github.com/rmagasi/igel-mcp/blob/main/docs/code-signing-policy.md">Code signing policy</a>.</p>
+      <p><strong>The Windows files are not signed yet.</strong> Windows shows "Windows protected your PC": More info, then Run anyway. Check your download against the <code>SHA256SUMS</code> file of the release. Why, and how signing will work: <a href="docs/code-signing-policy/">Code signing policy</a>.</p>
     </div>
   </div>
 </section>
@@ -493,14 +493,16 @@ footer p { margin: 0; max-width: 62em; }
   <div class="wrap two">
     <div>
       <h2>Documentation</h2>
-      <p class="intro" style="margin-bottom:20px">The documentation lives in the repository on GitHub for now.</p>
+      <p class="intro" style="margin-bottom:20px">Every page is here on the site and in the repository on GitHub.</p>
       <ul class="doclist">
-        <li><a href="https://github.com/rmagasi/igel-mcp#readme">README</a><span>Prerequisites, quick start, tools, server mode</span></li>
-        <li><a href="https://github.com/rmagasi/igel-mcp/blob/main/docs/setup-by-hand.md">Setup by hand</a><span>Every step without the wizard: SQL Server, PostgreSQL, the embedded database, the IMI, Linux</span></li>
-        <li><a href="https://github.com/rmagasi/igel-mcp/blob/main/docs/ai-apps.md">Connect AI apps</a><span>The entry for Claude Desktop, ChatGPT, GitHub Copilot and Gemini CLI</span></li>
-        <li><a href="https://github.com/rmagasi/igel-mcp/blob/main/docs/configuration.md">Configuration</a><span>Every setting of the env file</span></li>
-        <li><a href="https://github.com/rmagasi/igel-mcp/blob/main/docs/troubleshooting.md">Troubleshooting</a><span>Messages you may see and what to do</span></li>
-        <li><a href="https://github.com/rmagasi/igel-mcp/blob/main/CHANGELOG.md">Changelog</a><span>What changed in each version</span></li>
+        <li><a href="docs/get-started/">Get started</a><span>Which setup fits, the prerequisites, the quick start with the setup wizard</span></li>
+        <li><a href="docs/server-mode/">Server mode</a><span>igel-mcp on the UMS server, with the setup wizard and by hand</span></li>
+        <li><a href="docs/tools/">Tools and example questions</a><span>What you can ask, and every tool</span></li>
+        <li><a href="docs/setup-by-hand/">Setup by hand</a><span>Every step without the wizard: SQL Server, PostgreSQL, the embedded database, the IMI, Linux</span></li>
+        <li><a href="docs/ai-apps/">Connect AI apps</a><span>The entry for Claude Desktop, ChatGPT, GitHub Copilot and Gemini CLI</span></li>
+        <li><a href="docs/configuration/">Configuration</a><span>Every setting of the env file</span></li>
+        <li><a href="docs/troubleshooting/">Troubleshooting</a><span>Messages you may see and what to do</span></li>
+        <li><a href="docs/">All docs pages</a><span>Install, safety, tested with, the changelog and more</span></li>
       </ul>
     </div>
     <div>
@@ -516,7 +518,7 @@ footer p { margin: 0; max-width: 62em; }
           </tbody>
         </table>
       </div>
-      <p style="margin:20px 0 0">Not tested: other UMS versions, SQL Server 2017 to 2022, UMS High Availability and Distributed UMS, IGEL Cloud Gateway. On another UMS version the database tools say so in every answer. <a href="https://github.com/rmagasi/igel-mcp#tested-with">Details in the README</a></p>
+      <p style="margin:20px 0 0">Not tested: other UMS versions, SQL Server 2017 to 2022, UMS High Availability and Distributed UMS, IGEL Cloud Gateway. On another UMS version the database tools say so in every answer. <a href="docs/tested-with/">Details in the docs</a></p>
     </div>
   </div>
 </section>
@@ -531,7 +533,7 @@ footer p { margin: 0; max-width: 62em; }
       <li>The software is provided "as is", without warranty of any kind. The terms that apply are sections 7 and 8 of the Apache License 2.0.</li>
       <li>Test in non-production environment and have backups and a plan to restore from backup.</li>
     </ul>
-    <p>Try it in a lab first, check what your AI provider does with the data, and follow your organisation's rules before you point it at a production UMS. <a href="https://github.com/rmagasi/igel-mcp#license-and-disclaimer">The full disclaimer in the README</a></p>
+    <p>Try it in a lab first, check what your AI provider does with the data, and follow your organisation's rules before you point it at a production UMS. <a href="docs/license-and-disclaimer/">The full license and disclaimer</a></p>
   </div>
 </section>
 

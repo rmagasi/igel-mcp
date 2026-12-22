@@ -1,4 +1,7 @@
-# Publishes the project website (website/) to GitHub Pages, https://igel-mcp.com.
+# Publishes the project website to GitHub Pages, https://igel-mcp.com.
+# The landing page is website/index.html. The docs pages are built from docs/*.md,
+# the changelog and the license section of the README by website/build_docs.py,
+# which fails when a link, a section anchor or a picture does not resolve.
 # The wizard pictures and the logo are copied from docs/img and assets/brand at
 # deploy time, so no picture exists twice in the repository.
 name: Website
@@ -8,7 +11,9 @@ on:
     branches: [main]
     paths:
       - "website/**"
-      - "docs/img/wizard-*.png"
+      - "docs/**"
+      - "README.md"
+      - "CHANGELOG.md"
       - "assets/brand/**"
       - ".github/workflows/website.yml"
   workflow_dispatch:
@@ -26,19 +31,22 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d   # v10.4.0
       - name: Assemble the site
         run: |
           set -euo pipefail
           mkdir -p _site/img _site/assets
-          cp -r website/. _site/
+          cp website/index.html website/404.html website/robots.txt website/og-image.png _site/
           for f in data-source ai-apps server-role server-clients server-network; do
             cp "docs/img/wizard-$f.png" _site/img/
           done
           cp assets/brand/igel-mcp.svg assets/brand/igel-mcp-256.png assets/brand/igel-mcp.ico _site/assets/
-          # every picture the page names must be in the site
+          # every picture the landing page names must be in the site
           for f in $(grep -oE '(img|assets)/[A-Za-z0-9._-]+\.(png|svg|ico)' _site/index.html | sort -u); do
             test -f "_site/$f" || { echo "missing: $f"; exit 1; }
           done
+      - name: Build the docs pages and the sitemap
+        run: uv run --no-project website/build_docs.py --out _site
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf   # v5.0.1
         with:
           path: _site

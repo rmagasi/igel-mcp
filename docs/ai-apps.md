@@ -1,6 +1,6 @@
 # Connect AI apps
 
-The setup wizard adds igel-mcp to these apps on its AI apps page, with a backup of each file. For an [igel-mcp server](../README.md#server-mode), the entry gets `connect` as the last argument. By hand, add the entry below to the app's file, keep the other entries, and restart the app. The paths are the defaults of setup.exe and the wizard, adjust them to yours (a Python install: `(Get-Command igel-mcp).Source` shows the program).
+The setup wizard adds igel-mcp to these apps on its AI apps page, with a backup of each file. For an [igel-mcp server](server-mode.md), the entry gets `connect` as the last argument. By hand, add the entry below to the app's file, keep the other entries, and restart the app. The paths are the defaults of setup.exe and the wizard, adjust them to yours (a Python install: `(Get-Command igel-mcp).Source` shows the program).
 
 | App | File | Works in |
 |---|---|---|

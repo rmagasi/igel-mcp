@@ -1,12 +1,12 @@
 # Setup by hand
 
-Every step the setup wizard does, for those who prefer to do it themselves or run igel-mcp on Linux. On Windows the [quick start](../README.md#quick-start) with the wizard is faster. Back to the [README](../README.md).
+Every step the setup wizard does, for those who prefer to do it themselves or run igel-mcp on Linux. On Windows the [quick start](get-started.md#quick-start) with the wizard is faster. Back to the [README](../README.md).
 
 ## Setup (SQL Server)
 
-The setup wizard does steps 3, 4, 6, 7 and 8 for you ([quick start](../README.md#quick-start)). By hand:
+The setup wizard does steps 3, 4, 6, 7 and 8 for you ([quick start](get-started.md#quick-start)). By hand:
 
-1. **Install** igel-mcp ([Install](../README.md#install)) and the [Microsoft ODBC Driver 18 for SQL Server](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server) on the machine that runs igel-mcp (`igel-mcp odbc install` does it).
+1. **Install** igel-mcp ([Install](install.md)) and the [Microsoft ODBC Driver 18 for SQL Server](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server) on the machine that runs igel-mcp (`igel-mcp odbc install` does it).
 2. **Find the database and schema** of the UMS: UMS Administrator > Datasource, fields **Schema** and **Database / SID**. On the UMS server, `umsadmin-cli db list` shows them too.
 
    ![UMS Administrator, Datasource: the fields Schema and Database / SID](img/ums-admin-datasource.png)
@@ -23,7 +23,7 @@ The setup wizard does steps 3, 4, 6, 7 and 8 for you ([quick start](../README.md
 5. **Make SQL Server reachable** from the machine that runs igel-mcp:
    - TCP/IP enabled in SQL Server Configuration Manager > SQL Server Network Configuration (off by default on Express and Developer), port 1433 unless you changed it
    - the port open in the firewall of the SQL Server for that machine only, for example `New-NetFirewallRule -DisplayName "SQL Server for igel-mcp" -Direction Inbound -Protocol TCP -LocalPort 1433 -RemoteAddress <igel-mcp machine> -Action Allow`
-   - if the database must not be reachable over the network, run igel-mcp on the database server instead and connect through [server mode](../README.md#server-mode)
+   - if the database must not be reachable over the network, run igel-mcp on the database server instead and connect through [server mode](server-mode.md)
 6. **Settings:** on the machine that runs igel-mcp (where your AI app runs), create the settings file in PowerShell:
    ```powershell
    New-Item -ItemType Directory -Force "$env:APPDATA\igel-mcp" | Out-Null
@@ -54,7 +54,7 @@ ODBC Driver 18 encrypts by default (`Encrypt=yes`) and checks the server certifi
 
 ## Setup (PostgreSQL)
 
-1. Install igel-mcp ([Install](../README.md#install)), with Python `uv tool install git+https://github.com/rmagasi/igel-mcp`
+1. Install igel-mcp ([Install](install.md)), with Python `uv tool install git+https://github.com/rmagasi/igel-mcp`
 2. Create a read-only role in the UMS database (example for schema `rmlogin`, run as the database owner or a superuser):
    ```sql
    CREATE ROLE mcp_reader LOGIN PASSWORD '...';
@@ -65,14 +65,14 @@ ODBC Driver 18 encrypts by default (`Encrypt=yes`) and checks the server certifi
    ALTER ROLE mcp_reader SET default_transaction_read_only = on;
    ```
    Then lock the secret columns, and again after every UMS update: `igel-mcp sql postgres --schema rmlogin -o mcp_reader_lock.sql` writes the script, run it with `psql -d <umsdb> -v ON_ERROR_STOP=1 -f mcp_reader_lock.sql`.
-3. Allow the role in `pg_hba.conf` from the machine that runs igel-mcp only. The file is in the PostgreSQL data directory (`SHOW hba_file;` shows the path, on Windows and Linux). If PostgreSQL listens on localhost only (`listen_addresses`), either add the server's address there or run igel-mcp on the database server in [server mode](../README.md#server-mode).
+3. Allow the role in `pg_hba.conf` from the machine that runs igel-mcp only. The file is in the PostgreSQL data directory (`SHOW hba_file;` shows the path, on Windows and Linux). If PostgreSQL listens on localhost only (`listen_addresses`), either add the server's address there or run igel-mcp on the database server in [server mode](server-mode.md).
 4. Settings: as in [step 6 of the SQL Server setup](#setup-sql-server), with `IGEL_MCP_DB_TYPE=postgres` (the default) and the PostgreSQL host, database and schema, or let the setup wizard write them. Then `igel-mcp --env-file <file> --check`.
 
 ## Setup (embedded database)
 
-The embedded UMS database (Apache Derby) listens on `localhost:1528` of the UMS server only, so igel-mcp runs on that server. MCP clients on other machines reach it through [server mode](../README.md#server-mode).
+The embedded UMS database (Apache Derby) listens on `localhost:1528` of the UMS server only, so igel-mcp runs on that server. MCP clients on other machines reach it through [server mode](server-mode.md).
 
-1. Install igel-mcp on the UMS server: the [Windows ZIP or MSI](../README.md#install), or with Python `uv tool install "igel-mcp[derby] @ git+https://github.com/rmagasi/igel-mcp"`
+1. Install igel-mcp on the UMS server: the [Windows ZIP or MSI](install.md), or with Python `uv tool install "igel-mcp[derby] @ git+https://github.com/rmagasi/igel-mcp"`
 2. Create a read-only Derby user. `igel-mcp sql derby -o derby_mcp_reader.sql` writes the script, set the password in it, then run it once in Derby's `ij` tool as the UMS database user `rmlogin`. Java and the Derby tools ship with the UMS (the jar version follows the UMS release):
    ```powershell
    $rm  = "C:\Program Files\IGEL\RemoteManager"
@@ -113,4 +113,4 @@ The IGEL Management Interface (IMI) is the REST API of the UMS server. igel-mcp 
 6. **Test:** `igel-mcp --env-file "$env:APPDATA\igel-mcp\igel-mcp.env" --check` now also prints `IMI at ... answers, logged in as mcp-readonly` with the device and firmware counts.
 7. **Check in your AI app:** igel-mcp reads the settings only when it starts, so restart the app completely (Claude Desktop: tray icon > Quit). Then ask in a new chat "Is <device name> reachable right now?". The answer comes from `imi_device_online`, the UMS contacts the device live, so it shows that the IMI works from the app too.
 
-For people who are not full UMS administrators, use [permission-bound mode](../README.md#safety) instead: no shared account, everyone signs in with their own UMS account.
+For people who are not full UMS administrators, use [permission-bound mode](safety.md#safety) instead: no shared account, everyone signs in with their own UMS account.
