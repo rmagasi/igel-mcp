@@ -123,15 +123,15 @@ def main() -> int:
     if tool_count < 30:
         problems.append(f"the installed server lists only {tool_count} tools")
 
-    if not args.out:
-        shutil.rmtree(work, ignore_errors=True)
+    summary = (f"package {version}: wheel {wheel.stat().st_size // 1024} KB with {len(modules)} modules, "
+               f"source package {sdist.stat().st_size // 1024} KB, installs and lists {tool_count} tools")
+    shutil.rmtree(work, ignore_errors=True)   # the built files stay when --out names a folder
     if problems:
         print(f"{len(problems)} problem(s):", file=sys.stderr)
         for problem in problems:
             print("  " + problem, file=sys.stderr)
         return 1
-    print(f"package {version}: wheel {wheel.stat().st_size // 1024} KB with {len(modules)} modules, "
-          f"source package {sdist.stat().st_size // 1024} KB, installs and lists {tool_count} tools")
+    print(summary)
     return 0
 
 
