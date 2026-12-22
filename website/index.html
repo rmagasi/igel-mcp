@@ -149,12 +149,13 @@ code, .mono { font-family: var(--mono); font-size: .86em; }
 @media (max-width: 980px) { .nav { gap: 14px; } }
 
 /* Hero: the blue field of the logo, the answer window is its screen */
+/* The blue area is 520px high on robertmagasi.com, igel-mcp.com and magasi-consulting.ch, change all three together */
 .hero { background: var(--hero); color: var(--on-hero); position: relative; overflow: hidden; }
 .hero .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px;
-  align-items: center; padding-block: 72px 104px; position: relative; z-index: 1; }
-.hero h1 { font-family: var(--display); font-weight: 600; font-size: clamp(2.6rem, 5.4vw, 4rem);
-  line-height: 1.05; letter-spacing: -.03em; margin: 0 0 22px; }
-.hero .lead { font-size: 1.16rem; line-height: 1.5; margin: 0 0 30px; max-width: 34em; color: var(--on-hero); }
+  align-items: center; min-height: 520px; padding-block: 36px 44px; position: relative; z-index: 1; }
+.hero h1 { font-family: var(--display); font-weight: 600; font-size: clamp(2.6rem, 4.3vw, 3.25rem);
+  line-height: 1.06; letter-spacing: -.03em; margin: 0 0 18px; }
+.hero .lead { font-size: 18px; line-height: 1.5; margin: 0 0 26px; max-width: 34em; color: var(--on-hero); }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
 .btn { display: inline-block; font: inherit; font-weight: 600; font-size: 16px; text-decoration: none;
   padding: 12px 20px; border-radius: 6px; border: 1.5px solid transparent; cursor: pointer; }
@@ -165,7 +166,7 @@ code, .mono { font-family: var(--mono); font-size: .86em; }
 .hero .status { font-size: .93rem; line-height: 1.5; color: var(--on-hero-muted); margin: 0; max-width: 36em; }
 .hero .status a { color: #ffffff; }
 
-.signal { position: absolute; left: 0; right: 0; bottom: 38px; display: flex; align-items: center; height: 44px; }
+.signal { position: absolute; left: 0; right: 0; bottom: 2px; display: flex; align-items: center; height: 44px; }
 .signal i { display: block; height: 3px; background: var(--signal); opacity: .9; }
 .signal i:first-child { flex: 0 0 max(24px, calc((100vw - 1120px) / 2 + 180px)); }
 .signal i:last-child { flex: 1; }
@@ -279,9 +280,22 @@ footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 2
 footer p { margin: 0; max-width: 62em; }
 .legal { color: var(--text); }
 
+@media (min-width: 901px) and (max-width: 1200px) { .demo-tabs button { font-size: 13px; padding: 7px 10px; } }
+/* Desktop: the example chat is compact enough for the 520px, all examples have the same height */
+@media (min-width: 901px) {
+  .demo-tabs { margin-bottom: 10px; }
+  .chat { padding: 16px 20px 12px; min-height: 393px; font-size: 15px; line-height: 1.5; }
+  .chat [role="tabpanel"] { gap: 9px; }
+  .ask { padding: 8px 14px; }
+  .chat table { font-size: 13.5px; }
+  .chat th { padding-block: 4px; }
+  .chat td { padding-block: 5px; }
+  .chat-note { padding-top: 9px; }
+}
 @media (max-width: 900px) {
   .hero .wrap, .setup, .two, .notes { grid-template-columns: 1fr; gap: 40px; }
-  .hero .wrap { padding-block: 48px 96px; }
+  .hero .wrap { min-height: 0; padding-block: 48px 96px; }
+  .signal { bottom: 38px; }
   .questions, .ledger { grid-template-columns: 1fr; }
   .ledger > div + div { border-left: 0; border-top: 1px solid var(--line); }
   .install > div { grid-template-columns: minmax(0, 1fr); gap: 8px; }
