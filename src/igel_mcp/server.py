@@ -344,9 +344,13 @@ def ums_list_devices(
     os_version: str | None = None,
     max_rows: int = 200,
 ) -> dict[str, Any]:
-    """List devices with IP, IGEL OS version, device type, online state and
-    directory. name filters by device name (substring, * as wildcard),
-    connection_state by online state, os_version by exact version like 12.10.1+2."""
+    """List devices from the UMS database: name, IP, IGEL OS version, device type,
+    online state as the UMS last recorded it, and directory. Filters: name
+    (substring, * as wildcard), connection_state (CONNECTED or DISCONNECTED),
+    os_version (exact, like 12.10.1+2). Returns up to max_rows (default 200).
+    The database is not limited by UMS administrator permissions. Use
+    imi_list_devices when the list must respect what the UMS account may see,
+    and imi_device_online to check live whether one device is reachable."""
     res = backend().known(
         "list_devices",
         {"name": _like(name), "state": connection_state, "os_version": os_version},
@@ -360,8 +364,11 @@ def ums_list_devices(
 def ums_get_device(identifier: str) -> dict[str, Any]:
     """Everything the UMS database holds about one device: identity, hardware,
     online state, directory path, effective profiles, apps, licenses, network
-    adapters, custom attributes and settings changed on the device. identifier
-    is the device name, unit ID or MAC, internal tcid or last known IP."""
+    adapters, custom attributes and the settings changed on the device itself.
+    identifier is the device name, unit ID or MAC, internal tcid or last known
+    IP. Start here for questions about one device. For the profile order exactly
+    as the UMS computes it use imi_device_profiles, for a live reachability
+    check imi_device_online."""
     b = backend()
     tcid = _resolve_device(b, identifier)
     if isinstance(tcid, dict):
@@ -571,9 +578,13 @@ def ums_device_settings_report(setting_filter: str | None = None, directory: str
 @tool
 @safe
 def ums_directory_tree(max_rows: int | None = None) -> dict[str, Any]:
-    """All device directories as paths, with the number of devices directly in
-    each (devices_direct), including all directories below (devices_total), and
-    the profiles assigned to it."""
+    """All device directories from the UMS database as full paths (for example
+    Lab/Office), each with the number of devices directly in it
+    (devices_direct), including all directories below (devices_total), and the
+    profiles assigned to it. Use it to find the path or id that
+    ums_devices_in_directory expects. Not limited by UMS administrator
+    permissions, use imi_directory_tree when the tree must show only what the
+    UMS account may see."""
     b = backend()
     recs = b.known("directory_tree", max_rows=b.CATALOG_ROWS).as_records()
     totals = {r["path"]: int(r["devices_direct"] or 0) for r in recs}
@@ -592,9 +603,13 @@ def ums_directory_tree(max_rows: int | None = None) -> dict[str, Any]:
 @safe
 def ums_devices_in_directory(directory: str, include_subdirectories: bool = True,
                              max_rows: int = 200) -> dict[str, Any]:
-    """Devices in a directory, by default also from all directories below it.
-    directory is the path as shown by ums_directory_tree (for example Lab/Office)
-    or the directory id."""
+    """Devices in one device directory, from the UMS database. directory is the
+    path as shown by ums_directory_tree (for example Lab/Office), the directory
+    id, or a directory name when it is unique. Includes all directories below by
+    default, set include_subdirectories to false for the directory alone.
+    Returns up to max_rows (default 200). A name that matches several
+    directories gives an error that lists them. Use imi_devices_in_directory
+    when the result must respect UMS permissions."""
     b = backend()
     tree = b.known("directory_tree", max_rows=b.CATALOG_ROWS).as_records()
     key = directory.strip().strip("/")
@@ -619,7 +634,12 @@ def ums_devices_in_directory(directory: str, include_subdirectories: bool = True
 @tool
 @safe
 def ums_list_profiles() -> dict[str, Any]:
-    """Profiles with the app they are based on and where they are assigned."""
+    """All profiles from the UMS database, each with the app it is based on and
+    where it is assigned. Takes no arguments. Use it for an overview or to find
+    a profile's exact name. Follow up with ums_profile_settings for what one
+    profile sets, or ums_profile_usage for how many devices each profile
+    reaches. imi_list_profiles is the same list through the IMI, within the UMS
+    account's permissions."""
     return result(backend().known("list_profiles", max_rows=5000))
 
 
@@ -899,7 +919,9 @@ def ums_version_spread(max_devices: int = 20) -> dict[str, Any]:
 @tool
 @safe
 def ums_list_views() -> dict[str, Any]:
-    """Saved views (device filters) with their filter expression."""
+    """The saved views of the UMS (device filters), each with its filter
+    expression. Takes no arguments. Use it to see which views exist and what
+    they select. It returns the definitions, not the devices that match."""
     return result(backend().known("list_views", max_rows=5000))
 
 
@@ -908,7 +930,11 @@ def ums_list_views() -> dict[str, Any]:
 @tool
 @safe
 def ums_os_versions() -> dict[str, Any]:
-    """IGEL OS versions in use, with device counts and how many are online."""
+    """IGEL OS versions in use, from the UMS database, each with the number of
+    devices and how many of them are online. Takes no arguments. Use it for
+    "which OS versions do we run". For app versions and the devices that are
+    behind use ums_version_spread. imi_list_firmwares is the IMI counterpart,
+    within the UMS account's permissions."""
     return result(backend().known("os_versions", max_rows=5000))
 
 
@@ -974,8 +1000,11 @@ def db_list_tables(name_filter: str | None = None) -> dict[str, Any]:
 @tool
 @safe
 def db_describe_table(table: str) -> dict[str, Any]:
-    """Columns, types, readability, primary key and foreign keys (outgoing and
-    incoming) of one table."""
+    """The structure of one UMS database table: columns with type and whether
+    igel-mcp may read them, the primary key, and the foreign keys in both
+    directions. table is the table name, find it with db_schema_map or
+    db_find_columns. Columns igel-mcp cannot read, such as those holding
+    secrets, are marked. Use it before writing a db_query against a table."""
     from igel_mcp import allowlist
 
     out = backend().describe_table(table)
@@ -1074,9 +1103,12 @@ def schema_map_resource() -> str:
 def imi_list_devices(name: str | None = None, directory: str | None = None,
                      os_version: str | None = None, with_details: bool = False,
                      max_rows: int | None = None) -> dict[str, Any]:
-    """Devices from the IMI with IP, OS version and directory path. Filters:
-    part of the name, part of the directory path, exact OS version.
-    with_details adds last contact, last boot, device type (slower)."""
+    """List devices through the IMI, limited to what the configured UMS account may
+    see: name, IP, IGEL OS version and directory path. Filters: part of the
+    name, part of the directory path, exact OS version. with_details adds last
+    contact, last boot and device type (slower). When the database is configured
+    and permissions do not matter, prefer ums_list_devices, it also filters by
+    online state."""
     r = imi_reader()
     return imi.list_devices(r, name, directory, os_version, with_details, _imi_cap(max_rows))
 
@@ -1084,9 +1116,12 @@ def imi_list_devices(name: str | None = None, directory: str | None = None,
 @tool
 @safe
 def imi_get_device(identifier: str, check_online: bool = False) -> dict[str, Any]:
-    """Everything the IMI has on one device (name, tcid, MAC, unit ID or IP):
-    hardware details, network adapters, custom device attributes and the
-    profiles in priority order. check_online adds a live online check."""
+    """Everything the IMI returns for one device, within the UMS account's
+    permissions: hardware details, network adapters, custom device attributes
+    and the profiles in priority order. identifier is the device name, tcid,
+    MAC, unit ID or IP. check_online adds a live check that contacts the device.
+    With the database configured, ums_get_device adds apps, licenses and the
+    settings changed on the device."""
     return imi.get_device(imi_reader(), identifier, check_online)
 
 
@@ -1101,16 +1136,23 @@ def imi_device_online(identifier: str) -> dict[str, Any]:
 @tool
 @safe
 def imi_device_profiles(identifier: str) -> dict[str, Any]:
-    """Profiles that apply to a device, in the priority order the UMS uses
-    (position 0 wins), with whether each comes from the device or a directory."""
+    """The profiles that apply to one device, in the priority order the UMS itself
+    computes (position 0 wins), each with whether it is assigned to the device
+    directly or comes from a directory. identifier is the device name, tcid,
+    MAC, unit ID or IP. Use it for "which profile wins on this device" and when
+    two profiles set the same thing. It lists profiles, not their values: for
+    the value that applies use ums_effective_settings."""
     return imi.device_profiles(imi_reader(), identifier)
 
 
 @tool
 @safe
 def imi_directory_tree(include_profiles: bool = False) -> dict[str, Any]:
-    """Device directory tree with paths and device counts. include_profiles
-    adds the profiles assigned to each directory (one request per directory)."""
+    """Device directory tree through the IMI, limited to what the UMS account may
+    see: id, path, depth and the number of devices directly in each directory.
+    include_profiles adds the profiles assigned to each directory (one request
+    per directory, slower on large trees). With the database configured,
+    ums_directory_tree returns totals and profiles in one query."""
     return imi.directory_tree(imi_reader(), include_profiles)
 
 
@@ -1118,8 +1160,12 @@ def imi_directory_tree(include_profiles: bool = False) -> dict[str, Any]:
 @safe
 def imi_devices_in_directory(directory: str, include_subdirectories: bool = True,
                              max_rows: int | None = None) -> dict[str, Any]:
-    """Devices in a device directory, given as dirid, full path (Lab/Office)
-    or a unique name."""
+    """Devices in one device directory through the IMI, limited to what the UMS
+    account may see. directory is the directory id (dirid), the full path (for
+    example Lab/Office) or a directory name when it is unique. Includes all
+    directories below by default, set include_subdirectories to false for the
+    directory alone. max_rows limits the list. With the database configured and
+    permissions not a concern, prefer ums_devices_in_directory."""
     r = imi_reader()
     return imi.devices_in_directory(r, directory, include_subdirectories, _imi_cap(max_rows))
 
@@ -1127,21 +1173,32 @@ def imi_devices_in_directory(directory: str, include_subdirectories: bool = True
 @tool
 @safe
 def imi_list_profiles() -> dict[str, Any]:
-    """Profiles from the IMI with their firmware and whether they are master profiles."""
+    """All profiles through the IMI, limited to what the UMS account may see: id,
+    name, the firmware they are based on and whether each is a master profile.
+    Takes no arguments. With the database configured, prefer ums_list_profiles,
+    it also shows where each profile is assigned."""
     return imi.list_profiles(imi_reader())
 
 
 @tool
 @safe
 def imi_profile_assignments(profile: str) -> dict[str, Any]:
-    """Where a profile (name or ID) is assigned: devices directly and directories."""
+    """Where one profile is assigned, through the IMI: the devices it is assigned
+    to directly and the directories. profile is the profile name or id. A name
+    that matches several profiles returns the candidates instead. Use it before
+    changing a profile to see what it touches. With the database configured,
+    ums_profile_usage gives this view for all profiles at once, with device
+    counts."""
     return imi.profile_assignments(imi_reader(), profile)
 
 
 @tool
 @safe
 def imi_list_firmwares() -> dict[str, Any]:
-    """Firmware versions known to the UMS with the number of devices on each."""
+    """Firmware versions the UMS knows, through the IMI: product, version and type,
+    each with the number of devices on it. Takes no arguments. With the database
+    configured, ums_os_versions also shows how many of those devices are online,
+    and ums_version_spread adds the app versions."""
     return imi.list_firmwares(imi_reader())
 
 

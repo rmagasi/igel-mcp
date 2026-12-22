@@ -8,6 +8,10 @@ All notable changes to igel-mcp. The format follows [Keep a Changelog](https://k
 
 - **Prepared for PyPI and the official MCP Registry.** The package description for PyPI, a `server.json` for the registry and a publish workflow are in the repository. Nothing is published yet, the workflow stays switched off until a release turns it on.
 
+### Changed
+
+- **Tool descriptions say which source a tool reads and when to prefer it.** The `ums_` tools read the UMS database, the `imi_` tools go through the UMS and show only what the UMS account may see. Where both offer the same thing, each description now names its counterpart, so an AI app picks the right one. Sixteen descriptions are rewritten, among them the directory, profile and firmware tools.
+
 ## [0.1.2] - 2026-12-18
 
 ### Fixed
