@@ -323,8 +323,8 @@ footer p { margin: 0; max-width: 62em; }
       <h1>Ask your IGEL UMS.</h1>
       <p class="lead">igel-mcp lets AI assistants answer questions about an IGEL UMS and its IGEL OS 12 devices: which devices are online, which setting really applies on a device and why, which licenses expire. Read-only by design, it cannot change the UMS or a device.</p>
       <div class="cta">
-        <a class="btn btn-primary" id="download" href="https://github.com/rmagasi/igel-mcp/releases">Download for Windows</a>
-        <a class="btn btn-ghost" href="https://github.com/rmagasi/igel-mcp">View on GitHub</a>
+        <a class="btn btn-primary" id="download" href="https://github.com/rmagasi/igel-mcp/releases" target="_blank" rel="noopener">Download for Windows</a>
+        <a class="btn btn-ghost" href="https://github.com/rmagasi/igel-mcp" target="_blank" rel="noopener">View on GitHub</a>
       </div>
       <p class="status"><span id="version">First release</span>, a preview, not production ready. Tested in a lab against UMS 12.15.100. Free and open source under Apache 2.0. <a href="#risk">Use at your own risk</a>.</p>
     </div>
@@ -677,6 +677,7 @@ footer p { margin: 0; max-width: 62em; }
         if (url && url.indexOf("https://github.com/rmagasi/igel-mcp/releases/download/") === 0) {
           var a = document.getElementById("download");
           a.href = url;
+          a.removeAttribute("target");   /* the file downloads and the page stays, a new tab would only flash */
           a.textContent = "Download " + v + " for Windows";
         }
       })
