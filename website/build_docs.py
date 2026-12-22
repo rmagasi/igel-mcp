@@ -402,7 +402,7 @@ class Builder:
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="in">
-  <a class="brand" href="{root}"><img src="{root}assets/igel-mcp.svg" alt="" width="34" height="34">igel-mcp <span>docs</span></a>
+  <a class="brand" href="{root}"><img src="{root}assets/igel-mcp.svg" alt="" width="34" height="34"><span class="name">igel-mcp</span> <span class="sub">docs</span></a>
   <nav class="topnav" aria-label="Site"><a href="{root}">Home</a><a href="{root}docs/" aria-current="page">Docs</a><a class="ext" href="{REPO_URL}/releases" target="_blank" rel="noopener" aria-label="Download, opens in a new tab">Download{ARROW}</a><a class="ext" href="{REPO_URL}" target="_blank" rel="noopener" aria-label="GitHub, opens in a new tab">GitHub{ARROW}</a></nav>
   <div class="tools">
     <button class="icon" type="button" id="search-open" aria-label="Search" hidden>{LENS}</button>

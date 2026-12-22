@@ -12,7 +12,7 @@ img { max-width:100%; height:auto; }
 .top { background:var(--surface); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:10; }
 .top .in { width:min(1120px,100% - 48px); margin:0 auto; display:flex; align-items:center; gap:28px; height:64px; }
 .brand { display:flex; align-items:center; gap:12px; color:var(--text); text-decoration:none; font-family:var(--display); font-weight:600; font-size:20px; }
-.brand span { color:var(--muted); font-weight:400; }
+.brand .sub { color:var(--muted); font-weight:400; }
 .topnav { display:flex; gap:22px; margin-left:auto; font-size:15px; } .topnav a { color:var(--text); text-decoration:none; } .topnav a:hover { color:var(--accent); text-decoration:underline; }
 .theme { border:1px solid var(--line); background:var(--surface); color:var(--text); border-radius:6px; font:inherit; font-size:14px; padding:6px 10px; cursor:pointer; white-space:nowrap; }
 /* Menu: the current page, links that leave the site, and the buttons at the right */
@@ -48,7 +48,9 @@ img { max-width:100%; height:auto; }
   .tools { gap: 6px; }
   .brand { gap: 8px; font-size: 18px; }
 }
-@media (max-width: 340px) { .brand span { display: none; } }
+@media (max-width: 340px) { .brand .sub { display: none; } }
+/* The name sits on the middle line of the logo: lower-case letters look low when only the line box is centred */
+.brand .name, .brand .sub { position: relative; top: -0.1em; }
 .shell { width:min(1120px,100% - 48px); margin:0 auto; display:grid; grid-template-columns:236px minmax(0,1fr) 148px; gap:16px; align-items:start; }
 .side { position:sticky; top:65px; max-height:calc(100vh - 65px); overflow:auto; padding:28px 0 40px; font-size:15px; }
 .side ul { list-style:none; margin:0 0 18px; padding:0; } .nav-group { margin:0 0 6px; padding:0 12px; font-weight:600; font-size:13.5px; color:var(--muted); }
