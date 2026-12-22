@@ -321,7 +321,7 @@ class Builder:
 <header class="top"><div class="in">
   <a class="brand" href="{root}"><img src="{root}assets/igel-mcp.svg" alt="" width="34" height="34">igel-mcp <span>docs</span></a>
   <nav class="topnav" aria-label="Site"><a href="{root}">Home</a><a href="{root}docs/">Docs</a><a href="{REPO_URL}/releases">Download</a><a href="{REPO_URL}">GitHub</a></nav>
-  <button class="theme" type="button" id="theme" aria-label="Switch between light and dark">Dark</button>
+  <button class="theme" type="button" id="theme" aria-label="Switch to dark mode">Dark mode</button>
 </div></header>
 <div class="shell">
 <aside class="side"><details class="menu"><summary>All docs pages</summary></details><nav aria-label="Docs pages">{nav_html}</nav></aside>
@@ -335,7 +335,11 @@ class Builder:
 <script>
   (function () {{
     var b = document.getElementById("theme");
-    function label() {{ b.textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "Light" : "Dark"; }}
+    function label() {{
+      var to = document.documentElement.getAttribute("data-theme") === "dark" ? "Light mode" : "Dark mode";
+      b.textContent = to;
+      b.setAttribute("aria-label", "Switch to " + to.toLowerCase());
+    }}
     label();
     b.addEventListener("click", function () {{
       var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";

@@ -101,7 +101,7 @@ code, .mono { font-family: var(--mono); font-size: .88em; }
 .nav a { color: var(--text); text-decoration: none; }
 .nav a:hover { color: var(--accent); text-decoration: underline; }
 .theme { border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 6px;
-  font: inherit; font-size: 14px; padding: 6px 10px; cursor: pointer; }
+  font: inherit; font-size: 14px; padding: 6px 10px; cursor: pointer; white-space: nowrap; }
 .theme:hover { border-color: var(--accent); }
 
 /* Hero: the blue field of the logo, the answer window is its screen */
@@ -272,7 +272,7 @@ footer p { margin: 0; max-width: 62em; }
       <a href="docs/">Docs</a>
       <a href="https://github.com/rmagasi/igel-mcp">GitHub</a>
     </nav>
-    <button class="theme" type="button" id="theme" aria-label="Switch between light and dark">Dark</button>
+    <button class="theme" type="button" id="theme" aria-label="Switch to dark mode">Dark mode</button>
   </div>
 </header>
 
@@ -608,7 +608,9 @@ footer p { margin: 0; max-width: 62em; }
   /* Theme switch */
   var btn = document.getElementById("theme");
   function label() {
-    btn.textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "Light" : "Dark";
+    var to = document.documentElement.getAttribute("data-theme") === "dark" ? "Light mode" : "Dark mode";
+    btn.textContent = to;
+    btn.setAttribute("aria-label", "Switch to " + to.toLowerCase());
   }
   label();
   btn.addEventListener("click", function () {
