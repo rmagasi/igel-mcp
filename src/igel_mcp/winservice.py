@@ -231,7 +231,8 @@ def install(start: bool = False) -> str:
     if removed:
         lines.append(f"Removed other entries from the folder permissions of {root}: " + ", ".join(removed))
     if not env_file().is_file():
-        lines.append("That file does not exist yet: create it (README, Server mode) before starting.")
+        lines.append("That file does not exist yet: create it (Server mode, "
+                     "https://igel-mcp.com/docs/server-mode/) before starting.")
     if start:
         lines.append(start_service())
     return "\n".join(lines)

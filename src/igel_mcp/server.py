@@ -159,7 +159,7 @@ def backend() -> Backend:
             raise ToolError(f"configuration error: {exc}") from None
         if cfg is None:
             raise ToolError("no UMS database configured: set IGEL_MCP_DB_* for the database and/or "
-                            "IGEL_MCP_IMI_* for the IMI (README, Configuration)")
+                            "IGEL_MCP_IMI_* for the IMI (Configuration, https://igel-mcp.com/docs/configuration/)")
         _backend = create_backend(cfg)
     return _backend
 
@@ -1471,7 +1471,8 @@ def main(argv: list[str] | None = None) -> None:
             from igel_mcp.wizard_web import main as wizard_main
         except ImportError as exc:
             print(f"igel-mcp configure: the wizard needs pywebview ({exc}). On Linux and macOS install "
-                  "igel-mcp[web], or set up with the env file as in the README", file=sys.stderr)
+                  "igel-mcp[web], or set up with the env file: https://igel-mcp.com/docs/setup-by-hand/",
+                  file=sys.stderr)
             sys.exit(2)
         wizard_main()
         sys.exit(0)

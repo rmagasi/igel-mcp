@@ -2,15 +2,16 @@
 
 All notable changes to igel-mcp. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.1.3] - 2026-12-22
 
 ### Added
 
-- **Prepared for PyPI and the official MCP Registry.** The package description for PyPI, a `server.json` for the registry and a publish workflow are in the repository. Nothing is published yet, the workflow stays switched off until a release turns it on.
+- **igel-mcp is on PyPI and in the official MCP Registry.** From this version on, every release is also published as the Python package `igel-mcp` on PyPI and listed in the MCP Registry as `io.github.rmagasi/igel-mcp`. On Windows the installer stays the recommended way.
 
 ### Changed
 
 - **Tool descriptions say which source a tool reads and when to prefer it.** The `ums_` tools read the UMS database, the `imi_` tools go through the UMS and show only what the UMS account may see. Where both offer the same thing, each description now names its counterpart, so an AI app picks the right one. Sixteen descriptions are rewritten, among them the directory, profile and firmware tools.
+- **The documentation is on [igel-mcp.com/docs](https://igel-mcp.com/docs/).** Six more README sections are pages under `docs/` now: get started, install, server mode, tools, safety and tested with. The README keeps the quick start and the list of pages. Messages of the program that pointed to a README section name the docs page instead.
 
 ### Security
 

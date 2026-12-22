@@ -1,6 +1,6 @@
 [project]
 name = "igel-mcp"
-version = "0.1.2"
+version = "0.1.3"
 description = "Read-only MCP server for IGEL UMS and IGEL OS endpoints"
 dynamic = ["readme"]   # README.md with absolute links, made by hatch_build.py
 license = "Apache-2.0"
