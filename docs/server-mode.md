@@ -54,7 +54,7 @@ The command tests the connection, stores the token in the Credential Manager of 
    ```bash
    curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh
    export UV_TOOL_DIR=/opt/igel-mcp/tools UV_TOOL_BIN_DIR=/usr/local/bin UV_PYTHON_INSTALL_DIR=/opt/igel-mcp/python
-   uv tool install "igel-mcp[derby] @ git+https://github.com/rmagasi/igel-mcp"
+   uv tool install "igel-mcp[derby]"
    useradd --system --no-create-home --shell /usr/sbin/nologin igel-mcp
    install -d -m 750 -o root -g igel-mcp /etc/igel-mcp
    install -m 640 -o root -g igel-mcp server.env /etc/igel-mcp/server.env

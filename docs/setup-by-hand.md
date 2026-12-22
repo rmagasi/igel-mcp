@@ -54,7 +54,7 @@ ODBC Driver 18 encrypts by default (`Encrypt=yes`) and checks the server certifi
 
 ## Setup (PostgreSQL)
 
-1. Install igel-mcp ([Install](install.md)), with Python `uv tool install git+https://github.com/rmagasi/igel-mcp`
+1. Install igel-mcp ([Install](install.md)), with Python `uv tool install igel-mcp`
 2. Create a read-only role in the UMS database (example for schema `rmlogin`, run as the database owner or a superuser):
    ```sql
    CREATE ROLE mcp_reader LOGIN PASSWORD '...';
@@ -72,7 +72,7 @@ ODBC Driver 18 encrypts by default (`Encrypt=yes`) and checks the server certifi
 
 The embedded UMS database (Apache Derby) listens on `localhost:1528` of the UMS server only, so igel-mcp runs on that server. MCP clients on other machines reach it through [server mode](server-mode.md).
 
-1. Install igel-mcp on the UMS server: the [Windows ZIP or MSI](install.md), or with Python `uv tool install "igel-mcp[derby] @ git+https://github.com/rmagasi/igel-mcp"`
+1. Install igel-mcp on the UMS server: the [Windows ZIP or MSI](install.md), or with Python `uv tool install "igel-mcp[derby]"`
 2. Create a read-only Derby user. `igel-mcp sql derby -o derby_mcp_reader.sql` writes the script, set the password in it, then run it once in Derby's `ij` tool as the UMS database user `rmlogin`. Java and the Derby tools ship with the UMS (the jar version follows the UMS release):
    ```powershell
    $rm  = "C:\Program Files\IGEL\RemoteManager"

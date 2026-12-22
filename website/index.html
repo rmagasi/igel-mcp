@@ -402,7 +402,7 @@ footer p { margin: 0; max-width: 62em; }
         <h3>What it never does</h3>
         <ul>
           <li>Change the UMS, its database or a device</li>
-          <li>Install anything on the devices</li>
+          <li>Install anything on the thin clients or other IGEL OS devices</li>
           <li>Hand out keys, passwords, tokens or license keys. These columns are locked in the database or refused by igel-mcp</li>
           <li>Request the IMI <code>shadow</code> facet, which hands out the credentials for VNC remote control</li>
           <li>Offer the login history unless you switch it on. It is personal data and off by default</li>
@@ -488,7 +488,7 @@ footer p { margin: 0; max-width: 62em; }
       </div>
       <div>
         <h3>With Python</h3>
-        <div><p>Linux, macOS and Windows, with <a href="https://docs.astral.sh/uv/">uv</a>. Add the extras you need: <code>mssql</code> for SQL Server, <code>derby</code> for the embedded database. PostgreSQL needs no extra.</p><pre>uv tool install "igel-mcp[mssql] @ git+https://github.com/rmagasi/igel-mcp"</pre></div>
+        <div><p>Linux, macOS and Windows, with <a href="https://docs.astral.sh/uv/">uv</a>. Add the extras you need: <code>mssql</code> for SQL Server, <code>derby</code> for the embedded database. PostgreSQL needs no extra.</p><pre>uv tool install "igel-mcp[mssql]"</pre></div>
       </div>
     </div>
     <div class="callout">

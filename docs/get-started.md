@@ -26,7 +26,7 @@ The database gives the most detail (effective settings, apps, licenses, logins),
 | WebView2 | The setup wizard needs the Microsoft Edge WebView2 Runtime. It is part of Windows 11 and Windows Server 2025. On older Windows versions install it from [Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/) |
 | AI app | One that can start a local MCP server: Claude Desktop, the ChatGPT desktop app or Codex, GitHub Copilot in VS Code or the Copilot CLI, Gemini CLI. Web-only assistants cannot |
 
-Nothing is installed on the devices. On the UMS server something is installed only in server mode.
+Nothing is installed on the thin clients or other IGEL OS devices. On the UMS server something is installed only in server mode.
 
 ## Quick start
 
