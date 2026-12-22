@@ -152,6 +152,7 @@ code, .mono { font-family: var(--mono); font-size: .88em; }
 .pill { display: inline-block; font-size: 12.5px; padding: 1px 8px; border-radius: 999px; background: var(--tint); color: var(--tint-fg); white-space: nowrap; }
 .pill.quiet { background: var(--code-bg); color: var(--muted); }
 .chat-note { margin: auto 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.demo-video { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: #ffffff; }
 
 /* Sections */
 section { padding-block: 84px; scroll-margin-top: 64px; }
@@ -294,6 +295,7 @@ footer p { margin: 0; max-width: 62em; }
         <button type="button" role="tab" id="tab-a" aria-controls="panel-a" aria-selected="true">Which setting applies</button>
         <button type="button" role="tab" id="tab-b" aria-controls="panel-b" aria-selected="false" tabindex="-1">Set on the device</button>
         <button type="button" role="tab" id="tab-c" aria-controls="panel-c" aria-selected="false" tabindex="-1">Fleet overview</button>
+        <button type="button" role="tab" id="tab-d" aria-controls="panel-d" aria-selected="false" tabindex="-1">Recording</button>
       </div>
       <div class="chat">
         <div role="tabpanel" id="panel-a" aria-labelledby="tab-a">
@@ -337,9 +339,15 @@ footer p { margin: 0; max-width: 62em; }
           </table>
           <p class="chat-note">Example with made-up data. igel-mcp supplies the data, your AI app words the answer.</p>
         </div>
+        <div role="tabpanel" id="panel-d" aria-labelledby="tab-d" hidden>
+          <video class="demo-video" controls muted playsinline preload="none" poster="demo-lab.jpg" width="784" height="852"
+                 aria-label="Recording: two questions about a lab UMS in Claude Desktop, answered with igel-mcp">
+            <source src="demo-lab.mp4" type="video/mp4">
+            <a href="demo-lab.mp4">Download the recording (MP4, 0.7 MB)</a>
+          </video>
+          <p class="chat-note">Recorded on 22 December 2026 in a lab with three virtual IGEL OS 12 devices, in Claude Desktop. Waiting time is cut out and the window is cropped to the conversation, nothing else is changed. 28 seconds, no sound.</p>
+        </div>
       </div>
-      <!-- Recorded demo: when a real recording from the lab exists, add a fourth tab "Recording"
-           here with the video or GIF. Nothing is shown until then. -->
     </div>
   </div>
   <div class="signal" aria-hidden="true">
@@ -582,6 +590,8 @@ footer p { margin: 0; max-width: 62em; }
     items.forEach(function (t) {
       document.getElementById(t.getAttribute("aria-controls")).hidden = t !== tab;
     });
+    var video = document.querySelector("#panel-d video");
+    if (video && tab.id !== "tab-d") video.pause();
   });
   var shots = document.querySelector(".shots-tabs");
   if (shots) tabs(shots, function (tab) {

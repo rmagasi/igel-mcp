@@ -36,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p _site/img _site/assets
-          cp website/index.html website/404.html website/robots.txt website/og-image.png _site/
+          cp website/index.html website/404.html website/robots.txt website/og-image.png website/demo-lab.mp4 website/demo-lab.jpg _site/
           for f in data-source ai-apps server-role server-clients server-network; do
             cp "docs/img/wizard-$f.png" _site/img/
           done
