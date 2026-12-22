@@ -15,11 +15,15 @@ does not resolve, so a broken link is caught before it is published.
 Run from the repository root:
     uv run website/build_docs.py --out _site      build into _site/docs
     uv run website/build_docs.py --check          only check links and anchors
+
+It also writes the search index (search.json, one entry per section of the docs
+pages and of the landing page) and copies search.js next to it.
 """
 from __future__ import annotations
 
 import argparse
 import html
+import json
 import posixpath
 import re
 import shutil
@@ -67,6 +71,9 @@ NAV = [
     ]),
 ]
 PAGES = [p for _, group in NAV for p in group]
+#: the arrow on menu links that leave the site, and the lens of the search button (the same drawings as on robertmagasi.com)
+ARROW = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h11v11M19 5L6 18"/></svg>'
+LENS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'
 NOTE_LABELS = {"note": "Note", "tip": "Tip", "important": "Important", "warning": "Warning", "caution": "Caution"}
 ALERT = re.compile(r"^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*\n?")
 
@@ -114,6 +121,80 @@ class _Nesting(HTMLParser):
             return
         last = f"<{self.stack[-1][0]}> from line {self.stack[-1][1]} is still open" if self.stack else "nothing is open"
         self.problem = f"line {self.getpos()[0]}: </{tag}> but {last}"
+
+
+#: tags inside a word. A link is not one of them: menus put links side by side
+INLINE_TAGS = {"abbr", "b", "code", "em", "i", "kbd", "strong", "sub", "sup"}
+
+
+class _Text(HTMLParser):
+    """The readable text of a piece of HTML, for the search index."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.parts: list[str] = []
+        self.skipping: list[str] = []
+        self.code = 0   # inside <pre> the colours are spans in the middle of a command
+
+    def _gap(self, tag: str) -> None:
+        if tag not in INLINE_TAGS and not (tag == "span" and self.code):
+            self.parts.append(" ")
+
+    def handle_starttag(self, tag: str, attrs: list) -> None:
+        if tag in ("script", "style", "svg", "button", "video"):
+            self.skipping.append(tag)
+            return
+        self.code += tag == "pre"
+        self._gap(tag)
+
+    def handle_endtag(self, tag: str) -> None:
+        if self.skipping and self.skipping[-1] == tag:
+            self.skipping.pop()
+            return
+        self._gap(tag)
+        self.code -= tag == "pre"
+
+    def handle_data(self, data: str) -> None:
+        if not self.skipping:
+            self.parts.append(data)
+
+
+def plain(fragment: str) -> str:
+    """HTML to one line of text. The '#' links next to headings are left out."""
+    parser = _Text()
+    parser.feed(re.sub(r'\s*<a class="anchor"[^>]*>#</a>', "", fragment))
+    parser.close()
+    text = " ".join("".join(parser.parts).split())
+    return re.sub(r"\( ", "(", re.sub(r" ([.,:;!?)])", r"\1", text))
+
+
+def page_entries(title: str, url: str, body: str) -> list[dict[str, str]]:
+    """One search entry for the top of a docs page and one for each section below a heading."""
+    parts = re.split(r'(<h[23] id="[^"]+">.*?</h[23]>)', body, flags=re.DOTALL)
+    entries = [{"p": title, "h": "", "w": "Docs", "u": url,
+                "c": plain(re.sub(r"<h1[^>]*>.*?</h1>", "", parts[0], flags=re.DOTALL))}]
+    for heading, text in zip(parts[1::2], parts[2::2]):
+        anchor = re.match(r'<h[23] id="([^"]+)">', heading).group(1)
+        entries.append({"p": title, "h": plain(heading), "w": f"Docs, {title}", "u": f"{url}#{anchor}", "c": plain(text)})
+    return entries
+
+
+def landing_entries(page: str) -> list[dict[str, str]]:
+    """Search entries for the landing page: the top, and each section that has an id and a heading."""
+    main = re.search(r"<main[^>]*>(.*)</main>", page, flags=re.DOTALL)
+    if not main:
+        return []
+    sections = list(re.finditer(r'<section[^>]*\bid="([^"]+)"[^>]*>(.*?)</section>', main.group(1), flags=re.DOTALL))
+    top = main.group(1)[: sections[0].start()] if sections else main.group(1)
+    title = re.search(r"<h1[^>]*>(.*?)</h1>", top, flags=re.DOTALL)
+    entries = [{"p": "Home", "h": plain(title.group(1)) if title else "igel-mcp", "w": "Home", "u": "",
+                "c": plain(re.sub(r"<h1[^>]*>.*?</h1>", "", top, flags=re.DOTALL))}]
+    for section in sections:
+        heading = re.search(r"<h2[^>]*>(.*?)</h2>", section.group(2), flags=re.DOTALL)
+        if heading:
+            entries.append({"p": "Home", "h": plain(heading.group(1)), "w": "Home", "u": f"#{section.group(1)}",
+                            "c": plain(section.group(2).replace(heading.group(0), "", 1))})
+    return entries
 
 
 def nesting_problem(page: str) -> str | None:
@@ -165,6 +246,7 @@ class Builder:
         self.by_path = {spec: slug for slug, spec, _, _ in PAGES if "#" not in spec}
         self.readme = Source(repo, "README.md")
         self.images: set[str] = set()
+        self.search: list[dict[str, str]] = []
 
     # -- links -------------------------------------------------------------
     def link(self, slug: str, href: str | None) -> str | None:
@@ -315,13 +397,17 @@ class Builder:
   }})();
 </script>
 <link rel="stylesheet" href="{root}docs/docs.css">
+<script src="{root}search.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="in">
   <a class="brand" href="{root}"><img src="{root}assets/igel-mcp.svg" alt="" width="34" height="34">igel-mcp <span>docs</span></a>
-  <nav class="topnav" aria-label="Site"><a href="{root}">Home</a><a href="{root}docs/">Docs</a><a href="{REPO_URL}/releases">Download</a><a href="{REPO_URL}">GitHub</a></nav>
-  <button class="theme" type="button" id="theme" aria-label="Switch to dark mode">Dark mode</button>
+  <nav class="topnav" aria-label="Site"><a href="{root}">Home</a><a href="{root}docs/" aria-current="page">Docs</a><a class="ext" href="{REPO_URL}/releases" target="_blank" rel="noopener" aria-label="Download, opens in a new tab">Download{ARROW}</a><a class="ext" href="{REPO_URL}" target="_blank" rel="noopener" aria-label="GitHub, opens in a new tab">GitHub{ARROW}</a></nav>
+  <div class="tools">
+    <button class="icon" type="button" id="search-open" aria-label="Search" hidden>{LENS}</button>
+    <button class="theme" type="button" id="theme" aria-label="Switch to dark mode">Dark mode</button>
+  </div>
 </div></header>
 <div class="shell">
 <aside class="side"><details class="menu"><summary>All docs pages</summary></details><nav aria-label="Docs pages">{nav_html}</nav></aside>
@@ -373,11 +459,21 @@ class Builder:
             problem = nesting_problem(text)
             if problem:
                 self.errors.append(f"docs/{name}: broken HTML, {problem}")
+        here = Path(__file__).parent
+        self.search = landing_entries((here / "index.html").read_text(encoding="utf-8"))
+        if len(self.search) < 2:
+            self.errors.append("website/index.html: no sections found for the search index")
+        self.search.append({"p": "Documentation", "h": "", "w": "Docs", "u": "docs/", "c": plain(self.overview())})
+        for slug, _, _, _ in PAGES:
+            self.search += page_entries(self.sources[slug].title, f"docs/{slug}/", rendered[slug][0])
+        if not (here / "search.js").is_file():
+            self.errors.append("website/search.js is missing, the pages load it")
         if self.errors or out is None:
             return
         docs = out / "docs"
         docs.mkdir(parents=True, exist_ok=True)
-        here = Path(__file__).parent
+        (out / "search.json").write_text(json.dumps(self.search, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        shutil.copyfile(here / "search.js", out / "search.js")
         css = (here / "docs.css").read_text(encoding="utf-8")
         css += "\n/* code colours, made by Pygments */\n" + HtmlFormatter(style="default").get_style_defs(".code")
         css += "\n" + HtmlFormatter(style="github-dark").get_style_defs(':root[data-theme="dark"] .code') + "\n"
@@ -428,7 +524,8 @@ def main() -> int:
         for error in sorted(set(builder.errors)):
             print("  " + error, file=sys.stderr)
         return 1
-    print(f"docs: {len(PAGES)} pages, {len(builder.images)} pictures, all links and anchors resolve, HTML nesting is clean")
+    print(f"docs: {len(PAGES)} pages, {len(builder.images)} pictures, {len(builder.search)} search entries, "
+          "all links and anchors resolve, HTML nesting is clean")
     return 0
 
 

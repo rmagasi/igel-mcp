@@ -103,6 +103,40 @@ code, .mono { font-family: var(--mono); font-size: .88em; }
 .theme { border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 6px;
   font: inherit; font-size: 14px; padding: 6px 10px; cursor: pointer; white-space: nowrap; }
 .theme:hover { border-color: var(--accent); }
+/* Menu: the current page, links that leave the site, and the buttons at the right */
+.nav a[aria-current="page"], .topnav a[aria-current="page"] { color: var(--accent); font-weight: 600; }
+.ext { white-space: nowrap; }
+.ext svg { margin-left: 4px; }
+.tools { display: flex; align-items: center; gap: 10px; }
+.icon { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; border: 1px solid var(--line);
+  border-radius: 6px; background: var(--surface); color: var(--text); cursor: pointer; }
+.icon[hidden] { display: none; }
+.icon:hover { border-color: var(--accent); }
+/* Search (search.js builds the dialog) */
+#search { width: min(680px, 100% - 32px); margin: 10vh auto auto; padding: 0; color: var(--text); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 18px 50px rgba(0, 40, 90, .28); }
+#search::backdrop { background: rgba(10, 16, 28, .6); }
+#search form { display: flex; gap: 10px; margin: 0; padding: 16px; }
+#search input { flex: 1; min-width: 0; padding: 10px 14px; border: 1px solid var(--muted); border-radius: 6px;
+  background: var(--surface); color: var(--text); font: inherit; font-size: 16px; }
+#search form button { border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text);
+  font: inherit; font-size: 14px; padding: 0 16px; cursor: pointer; }
+#search form button:hover { border-color: var(--accent); }
+#search-results { max-height: 60vh; overflow-y: auto; }
+#search-results > * { display: block; margin: 0; padding: 12px 20px; border-top: 1px solid var(--line); }
+#search-results a { color: var(--text); text-decoration: none; }
+#search-results a:hover, #search-results a:focus { background: var(--code-bg); }
+#search-results strong { display: block; font-weight: 600; line-height: 1.35; }
+#search-results em { display: block; font-style: normal; font-size: 13.5px; color: var(--accent); }
+#search-results span { display: block; font-size: 14px; color: var(--muted); }
+/* Phones: the name, the search button and the theme button share one row */
+.brand { white-space: nowrap; }
+@media (max-width: 480px) {
+  .top .wrap, .top .in { gap: 10px; }
+  .tools { gap: 6px; }
+  .brand { gap: 8px; font-size: 18px; }
+}
+@media (max-width: 340px) { .brand span { display: none; } }
 
 /* Hero: the blue field of the logo, the answer window is its screen */
 .hero { background: var(--hero); color: var(--on-hero); position: relative; overflow: hidden; }
@@ -257,6 +291,7 @@ footer p { margin: 0; max-width: 62em; }
   .signal path { animation: none; stroke-dashoffset: 0; }
 }
 </style>
+<script src="search.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -265,14 +300,18 @@ footer p { margin: 0; max-width: 62em; }
   <div class="wrap">
     <a class="brand" href="#top"><img src="assets/igel-mcp.svg" alt="" width="34" height="34">igel-mcp</a>
     <nav class="nav" aria-label="Sections">
+      <a href="#top" aria-current="page">Home</a>
       <a href="#questions">Questions</a>
       <a href="#safety">Safety</a>
       <a href="#setup">Setup</a>
       <a href="#install">Install</a>
       <a href="docs/">Docs</a>
-      <a href="https://github.com/rmagasi/igel-mcp">GitHub</a>
+      <a class="ext" href="https://github.com/rmagasi/igel-mcp" target="_blank" rel="noopener" aria-label="GitHub, opens in a new tab">GitHub<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h11v11M19 5L6 18"/></svg></a>
     </nav>
-    <button class="theme" type="button" id="theme" aria-label="Switch to dark mode">Dark mode</button>
+    <div class="tools">
+      <button class="icon" type="button" id="search-open" aria-label="Search" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+      <button class="theme" type="button" id="theme" aria-label="Switch to dark mode">Dark mode</button>
+    </div>
   </div>
 </header>
 
