@@ -208,7 +208,8 @@ h2 { font-family: var(--display); font-weight: 600; font-size: clamp(1.7rem, 3vw
 h3 { font-family: var(--display); font-weight: 600; font-size: 1.15rem; letter-spacing: -.01em; margin: 0 0 10px; }
 .intro { max-width: 44em; color: var(--muted); margin: 0 0 40px; font-size: 1.06rem; }
 
-.apps { background: var(--surface); border-bottom: 1px solid var(--line); padding-block: 22px; font-size: 15px; color: var(--muted); }
+.apps { background: var(--surface); border-bottom: 1px solid var(--line); padding: 18px 0; font-size: 14px; color: var(--muted); }
+.apps ul { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; list-style: none; margin-block: 0; padding: 0; }
 .apps strong { color: var(--text); font-weight: 600; }
 
 /* Questions */
@@ -295,6 +296,7 @@ footer p { margin: 0; max-width: 62em; }
 @media (max-width: 900px) {
   .hero .wrap, .setup, .two, .notes { grid-template-columns: 1fr; gap: 40px; }
   .hero .wrap { min-height: 0; padding-block: 48px 96px; }
+  .apps ul { display: grid; }
   .signal { bottom: 38px; }
   .questions, .ledger { grid-template-columns: 1fr; }
   .ledger > div + div { border-left: 0; border-top: 1px solid var(--line); }
@@ -423,7 +425,14 @@ footer p { margin: 0; max-width: 62em; }
 </div>
 
 <div class="apps">
-  <div class="wrap">Works with AI apps that can start a local MCP server: <strong>Claude Desktop</strong>, the <strong>ChatGPT</strong> desktop app or Codex, <strong>GitHub Copilot</strong> in VS Code or the Copilot CLI, <strong>Gemini CLI</strong>. Web-only assistants cannot.</div>
+  <ul class="wrap">
+    <li>Works with</li>
+    <li><strong>Claude</strong> Desktop</li>
+    <li><strong>ChatGPT</strong> desktop app or Codex</li>
+    <li><strong>GitHub Copilot</strong> in VS Code or CLI</li>
+    <li><strong>Gemini</strong> CLI</li>
+    <li>Web-only assistants cannot use it</li>
+  </ul>
 </div>
 
 <section class="dots" id="questions">
