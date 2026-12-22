@@ -24,6 +24,7 @@ import posixpath
 import re
 import shutil
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 
 from markdown_it import MarkdownIt
@@ -79,12 +80,52 @@ def github_slug(text: str, seen: dict[str, int]) -> str:
 
 
 def _highlight(code: str, lang: str, _attrs: str) -> str:
+    """Colour a code block. markdown-it keeps a result that starts with "<pre" as it is and
+    wraps anything else in <pre><code> again, so this returns the whole block."""
     if not lang or lang == "mermaid":
         return ""
     try:
-        return highlight(code, get_lexer_by_name(lang), HtmlFormatter(cssclass="code"))
+        inner = highlight(code, get_lexer_by_name(lang), HtmlFormatter(nowrap=True))
     except ClassNotFound:
         return ""
+    return f"<pre><code>{inner}</code></pre>"
+
+
+VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+
+
+class _Nesting(HTMLParser):
+    """Finds the first end tag that does not close the element opened last."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.stack: list[tuple[str, int]] = []
+        self.problem: str | None = None
+
+    def handle_starttag(self, tag: str, attrs: list) -> None:
+        if tag not in VOID_TAGS:
+            self.stack.append((tag, self.getpos()[0]))
+
+    def handle_endtag(self, tag: str) -> None:
+        if self.problem or tag in VOID_TAGS:
+            return
+        if self.stack and self.stack[-1][0] == tag:
+            self.stack.pop()
+            return
+        last = f"<{self.stack[-1][0]}> from line {self.stack[-1][1]} is still open" if self.stack else "nothing is open"
+        self.problem = f"line {self.getpos()[0]}: </{tag}> but {last}"
+
+
+def nesting_problem(page: str) -> str | None:
+    """A stray or missing end tag breaks the page layout from that point on, so the build stops on one."""
+    parser = _Nesting()
+    parser.feed(page)
+    parser.close()
+    if parser.problem:
+        return parser.problem
+    if parser.stack:
+        return f"<{parser.stack[-1][0]}> from line {parser.stack[-1][1]} is never closed"
+    return None
 
 
 MD = MarkdownIt("gfm-like", {"html": True, "linkify": False, "highlight": _highlight})
@@ -209,7 +250,11 @@ class Builder:
         for kind, label in NOTE_LABELS.items():
             out = out.replace(f'<div class="note note-{kind}">', f'<div class="note note-{kind}"><p class="note-label">{label}</p>')
         out = out.replace("<table>", '<div class="scroll"><table>').replace("</table>", "</table></div>")
-        out = re.sub(r"<pre><code>", '<div class="code"><pre><code>', out).replace("</code></pre>\n", "</code></pre></div>\n")
+        # Every code block, coloured or not, becomes div.code > pre > code.
+        out, opened = re.subn(r'<pre><code(?: class="[^"]*")?>', '<div class="code"><pre><code>', out)
+        if opened != out.count("</code></pre>"):
+            self.errors.append(f"{source.path}: {opened} code blocks open, {out.count('</code></pre>')} close")
+        out = out.replace("</code></pre>", "</code></pre></div>")
         out = re.sub(
             r'<(h[23]) id="([^"]+)">(.*?)</\1>',
             r'<\1 id="\2">\3 <a class="anchor" href="#\2" aria-label="Link to this section">#</a></\1>',
@@ -316,7 +361,15 @@ class Builder:
         rendered = {slug: self.body(slug) for slug, _, _, _ in PAGES}
         if self.errors:
             return
-        if out is None:
+        pages = {"index.html": self.page("", "Documentation", "The documentation of igel-mcp, the read-only MCP server for IGEL UMS and IGEL OS 12.", self.overview(), [], "../", "")}
+        for slug, _, _, description in PAGES:
+            body, toc = rendered[slug]
+            pages[f"{slug}/index.html"] = self.page(slug, self.sources[slug].title, description, body, toc, "../../", f"{slug}/")
+        for name, text in pages.items():
+            problem = nesting_problem(text)
+            if problem:
+                self.errors.append(f"docs/{name}: broken HTML, {problem}")
+        if self.errors or out is None:
             return
         docs = out / "docs"
         docs.mkdir(parents=True, exist_ok=True)
@@ -325,16 +378,9 @@ class Builder:
         css += "\n/* code colours, made by Pygments */\n" + HtmlFormatter(style="default").get_style_defs(".code")
         css += "\n" + HtmlFormatter(style="github-dark").get_style_defs(':root[data-theme="dark"] .code') + "\n"
         (docs / "docs.css").write_text(css, encoding="utf-8")
-        (docs / "index.html").write_text(
-            self.page("", "Documentation", "The documentation of igel-mcp, the read-only MCP server for IGEL UMS and IGEL OS 12.", self.overview(), [], "../", ""),
-            encoding="utf-8",
-        )
-        for slug, _, _, description in PAGES:
-            body, toc = rendered[slug]
-            (docs / slug).mkdir(exist_ok=True)
-            (docs / slug / "index.html").write_text(
-                self.page(slug, self.sources[slug].title, description, body, toc, "../../", f"{slug}/"), encoding="utf-8"
-            )
+        for name, text in pages.items():
+            (docs / name).parent.mkdir(exist_ok=True)
+            (docs / name).write_text(text, encoding="utf-8")
         (docs / "img").mkdir(exist_ok=True)
         for image in sorted(self.images):
             shutil.copyfile(self.repo / image, docs / "img" / posixpath.basename(image))
@@ -378,7 +424,7 @@ def main() -> int:
         for error in sorted(set(builder.errors)):
             print("  " + error, file=sys.stderr)
         return 1
-    print(f"docs: {len(PAGES)} pages, {len(builder.images)} pictures, all links and anchors resolve")
+    print(f"docs: {len(PAGES)} pages, {len(builder.images)} pictures, all links and anchors resolve, HTML nesting is clean")
     return 0
 
 

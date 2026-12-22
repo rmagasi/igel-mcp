@@ -111,6 +111,6 @@ The IGEL Management Interface (IMI) is the REST API of the UMS server. igel-mcp 
    ```
    and store the password from step 1: `igel-mcp secret set IGEL_MCP_IMI_PASSWORD`.
 6. **Test:** `igel-mcp --env-file "$env:APPDATA\igel-mcp\igel-mcp.env" --check` now also prints `IMI at ... answers, logged in as mcp-readonly` with the device and firmware counts.
-7. **Check in your AI app:** igel-mcp reads the settings only when it starts, so restart the app completely (Claude Desktop: tray icon > Quit). Then ask in a new chat "Is <device name> reachable right now?". The answer comes from `imi_device_online`, the UMS contacts the device live, so it shows that the IMI works from the app too.
+7. **Check in your AI app:** igel-mcp reads the settings only when it starts, so restart the app completely (Claude Desktop: tray icon > Quit). Then ask in a new chat "Is \<device name> reachable right now?". The answer comes from `imi_device_online`, the UMS contacts the device live, so it shows that the IMI works from the app too.
 
 For people who are not full UMS administrators, use [permission-bound mode](safety.md#safety) instead: no shared account, everyone signs in with their own UMS account.
