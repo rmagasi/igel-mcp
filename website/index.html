@@ -59,16 +59,19 @@
 </script>
 <style>
 /* igel-mcp.com - the igel-mcp brand: EUC Insights blue, dot grid, the signal line of the logo.
-   No web fonts and no third-party requests, the page uses the system fonts like the setup wizard. */
+   Inter and JetBrains Mono come from website/fonts, no third-party requests. Same look as robertmagasi.com. */
+@font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("fonts/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("fonts/inter-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; font-display: swap; src: url("fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); }
 :root {
   --bg: #f8fafc; --surface: #ffffff; --line: #e1e6ed; --text: #1c1e26; --muted: #5b636d;
   --accent: #0056b2; --accent-hover: #003c82; --tint: #dbeafe; --tint-fg: #1e40af;
   --signal: #7cc0ff; --dot: #e1e6ed; --hero: #0056b2; --hero-deep: #004a9a; --on-hero: #ffffff;
   --on-hero-muted: #d6e8ff; --warn-bg: #fff4ce; --warn-line: #e6c65a; --code-bg: #eef2f7;
   --shadow: 0 18px 50px rgba(0, 40, 90, .28);
-  --display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --body: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, "SF Mono", Menlo, monospace;
+  --display: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -79,14 +82,15 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body);
-  font-size: 17px; line-height: 1.55; border-top: 4px solid var(--accent); }
+  font-size: 16px; line-height: 1.6; border-top: 4px solid var(--accent); }
+code, pre, .mono { font-variant-ligatures: none; }
 img { max-width: 100%; height: auto; display: block; }
 a { color: var(--accent); text-underline-offset: 3px; }
 a:hover { color: var(--accent-hover); }
 :focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; border-radius: 4px; }
-code, .mono { font-family: var(--mono); font-size: .88em; }
+code, .mono { font-family: var(--mono); font-size: .86em; }
 .wrap { width: min(1120px, 100% - 48px); margin-inline: auto; }
 .skip { position: absolute; left: -9999px; }
 .skip:focus { left: 16px; top: 12px; background: var(--surface); padding: 8px 12px; z-index: 20; }
@@ -94,21 +98,20 @@ code, .mono { font-family: var(--mono); font-size: .88em; }
 /* Header */
 .top { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
 .top .wrap { display: flex; align-items: center; gap: 28px; height: 64px; }
-.brand { display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none;
-  font-family: var(--display); font-weight: 600; font-size: 20px; }
-.brand img { width: 34px; height: 34px; }
+.brand { display: flex; align-items: center; color: var(--text); text-decoration: none;
+  font-family: var(--display); font-weight: 600; font-size: 19px; letter-spacing: -.01em; }
 .nav { display: flex; gap: 22px; margin-left: auto; font-size: 15px; }
 .nav a { color: var(--text); text-decoration: none; }
 .nav a:hover { color: var(--accent); text-decoration: underline; }
 .theme { border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 6px;
-  font: inherit; font-size: 14px; padding: 6px 10px; cursor: pointer; white-space: nowrap; }
+  font: inherit; font-size: 14px; height: 40px; padding: 0 12px; cursor: pointer; white-space: nowrap; }
 .theme:hover { border-color: var(--accent); }
 /* Menu: the current page, links that leave the site, and the buttons at the right */
 .nav a[aria-current="page"], .topnav a[aria-current="page"] { color: var(--accent); font-weight: 600; }
 .ext { white-space: nowrap; }
 .ext svg { margin-left: 4px; }
 .tools { display: flex; align-items: center; gap: 10px; }
-.icon { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; border: 1px solid var(--line);
+.icon { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border: 1px solid var(--line);
   border-radius: 6px; background: var(--surface); color: var(--text); cursor: pointer; }
 .icon[hidden] { display: none; }
 .icon:hover { border-color: var(--accent); }
@@ -134,11 +137,14 @@ code, .mono { font-family: var(--mono); font-size: .88em; }
 @media (max-width: 480px) {
   .top .wrap, .top .in { gap: 10px; }
   .tools { gap: 6px; }
-  .brand { gap: 8px; font-size: 18px; }
 }
-@media (max-width: 340px) { .brand .sub { display: none; } }
-/* The name sits on the middle line of the logo: lower-case letters look low when only the line box is centred */
-.brand .name, .brand .sub { position: relative; top: -0.1em; }
+/* Logo, name and short line sit at the same place as on robertmagasi.com. The logo file has a
+   small empty border, the size and the margin make up for it. */
+.brand { gap: 10px; line-height: 1.2; }
+.brand img { width: 38.4px; height: 38.4px; margin: -1.2px; }
+.brand .name { display: block; font-size: 18px; letter-spacing: -.01em; }
+.brand .tag { display: block; font-size: 12.5px; line-height: 1.3; font-weight: 400; color: var(--muted); }
+@media (max-width: 420px) { .brand .tag { display: none; } }
 /* Eight menu items: closer together on a narrow window, until the menu hides at 900px */
 @media (max-width: 980px) { .nav { gap: 14px; } }
 
@@ -146,8 +152,8 @@ code, .mono { font-family: var(--mono); font-size: .88em; }
 .hero { background: var(--hero); color: var(--on-hero); position: relative; overflow: hidden; }
 .hero .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px;
   align-items: center; padding-block: 72px 104px; position: relative; z-index: 1; }
-.hero h1 { font-family: var(--display); font-weight: 600; font-size: clamp(2.7rem, 5.6vw, 4.6rem);
-  line-height: 1.02; letter-spacing: -.022em; margin: 0 0 22px; }
+.hero h1 { font-family: var(--display); font-weight: 600; font-size: clamp(2.6rem, 5.4vw, 4rem);
+  line-height: 1.05; letter-spacing: -.03em; margin: 0 0 22px; }
 .hero .lead { font-size: 1.16rem; line-height: 1.5; margin: 0 0 30px; max-width: 34em; color: var(--on-hero); }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
 .btn { display: inline-block; font: inherit; font-weight: 600; font-size: 16px; text-decoration: none;
@@ -196,9 +202,9 @@ code, .mono { font-family: var(--mono); font-size: .88em; }
 section { padding-block: 84px; scroll-margin-top: 64px; }
 section.dots { background-image: radial-gradient(var(--dot) 1px, transparent 1px); background-size: 14px 14px; }
 section.plain { background: var(--surface); border-block: 1px solid var(--line); }
-h2 { font-family: var(--display); font-weight: 600; font-size: clamp(1.9rem, 3.4vw, 2.6rem); line-height: 1.1;
-  letter-spacing: -.015em; margin: 0 0 14px; }
-h3 { font-family: var(--display); font-weight: 600; font-size: 1.2rem; margin: 0 0 10px; }
+h2 { font-family: var(--display); font-weight: 600; font-size: clamp(1.7rem, 3vw, 2.15rem); line-height: 1.15;
+  letter-spacing: -.025em; margin: 0 0 14px; }
+h3 { font-family: var(--display); font-weight: 600; font-size: 1.15rem; letter-spacing: -.01em; margin: 0 0 10px; }
 .intro { max-width: 44em; color: var(--muted); margin: 0 0 40px; font-size: 1.06rem; }
 
 .apps { background: var(--surface); border-bottom: 1px solid var(--line); padding-block: 22px; font-size: 15px; color: var(--muted); }
@@ -268,8 +274,8 @@ pre { margin: 8px 0 0; background: var(--code-bg); border: 1px solid var(--line)
 .risk p { max-width: 50em; }
 
 footer { background: var(--surface); border-top: 1px solid var(--line); padding-block: 36px 44px; font-size: 14.5px; color: var(--muted); }
-footer .wrap { display: grid; gap: 14px; }
-footer nav { display: flex; flex-wrap: wrap; gap: 20px; }
+footer .wrap { display: grid; gap: 14px; justify-items: center; text-align: center; }
+footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; }
 footer p { margin: 0; max-width: 62em; }
 .legal { color: var(--text); }
 
@@ -290,6 +296,7 @@ footer p { margin: 0; max-width: 62em; }
   .chat { padding: 16px 16px 12px; }
   .ledger > div { padding: 22px 20px; }
 }
+@media (max-width: 1080px) { .nav { display: none; } .top .wrap { justify-content: space-between; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .signal path { animation: none; stroke-dashoffset: 0; }
@@ -302,7 +309,7 @@ footer p { margin: 0; max-width: 62em; }
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#top"><img src="assets/igel-mcp.svg" alt="" width="34" height="34"><span class="name">igel-mcp</span></a>
+    <a class="brand" href="#top"><img src="assets/igel-mcp.svg" alt="" width="34" height="34"><span><span class="name">igel-mcp</span><span class="tag">Read-only MCP server for IGEL</span></span></a>
     <nav class="nav" aria-label="Sections">
       <a href="#top" aria-current="page">Home</a>
       <a href="#questions">Questions</a>
