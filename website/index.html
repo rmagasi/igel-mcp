@@ -136,7 +136,7 @@ code, .mono { font-family: var(--mono); font-size: .86em; }
 .brand { white-space: nowrap; }
 @media (max-width: 480px) {
   .top .wrap, .top .in { gap: 10px; }
-  .tools { gap: 6px; }
+  .tools { gap: 8px; }
 }
 /* Logo, name and short line sit at the same place as on robertmagasi.com. The logo file has a
    small empty border, the size and the margin make up for it. */
@@ -144,9 +144,7 @@ code, .mono { font-family: var(--mono); font-size: .86em; }
 .brand img { width: 38.4px; height: 38.4px; margin: -1.2px; }
 .brand .name { display: block; font-size: 18px; letter-spacing: -.01em; }
 .brand .tag { display: block; font-size: 12.5px; line-height: 1.3; font-weight: 400; color: var(--muted); }
-@media (max-width: 420px) { .brand .tag { display: none; } }
-/* Eight menu items: closer together on a narrow window, until the menu hides at 900px */
-@media (max-width: 980px) { .nav { gap: 14px; } }
+@media (max-width: 360px) { .brand .tag { display: none; } }
 
 /* Hero: the blue field of the logo, the answer window is its screen */
 /* The blue area is 520px high on robertmagasi.com, igel-mcp.com and magasi-consulting.ch, change all three together */
@@ -306,8 +304,6 @@ footer p { margin: 0; max-width: 62em; }
   .questions, .ledger { grid-template-columns: 1fr; }
   .ledger > div + div { border-left: 0; border-top: 1px solid var(--line); }
   .install > div { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .nav { display: none; }
-  .top .wrap { justify-content: space-between; }
   section { padding-block: 60px; }
   .signal i:first-child { flex-basis: 24px; }
 }
@@ -317,13 +313,31 @@ footer p { margin: 0; max-width: 62em; }
   .chat { padding: 16px 16px 12px; }
   .ledger > div { padding: 22px 20px; }
 }
-@media (max-width: 1080px) { .nav { display: none; } .top .wrap { justify-content: space-between; } }
+/* Menu up to 1080px wide: search and menu button in the header, everything else in the panel. The same on
+   robertmagasi.com, igel-mcp.com and magasi-consulting.ch, change all three together */
+#menu { display: none; }
+#menu .cross, #menu[aria-expanded="true"] .bars { display: none; }
+#menu[aria-expanded="true"] .cross { display: inline; }
+#menu[aria-expanded="true"] { border-color: var(--accent); background: var(--tint); color: var(--accent); }
+.theme.theme-row { display: none; width: 100%; height: auto; margin-top: 6px; padding: 13px 16px; font-size: 15px; font-weight: 600; line-height: 1.5; }
+@media (max-width: 1080px) {
+  #nav { display: none; }
+  #nav.open { display: block; position: absolute; left: 0; right: 0; top: 100%; margin: 0; padding: 6px max(24px, 50% - 560px) 14px; max-height: calc(100dvh - 68px); overflow-y: auto; background: var(--surface); border-block: 1px solid var(--line); box-shadow: 0 18px 30px rgba(15, 35, 70, .10); }
+  #nav.open a { display: block; padding: 15px 0; font-size: 17px; font-weight: 600; line-height: 1.6; border-top: 1px solid var(--line); }
+  #nav.open a:first-child { border-top: 0; }
+  #menu:not([hidden]) { display: grid; }
+  #theme { display: none; }
+  .theme.theme-row { display: block; }
+  .top .wrap, .top .in { justify-content: space-between; gap: 10px; }
+}
+@media (max-width: 520px) { #nav.open { padding-inline: 16px; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .signal path { animation: none; stroke-dashoffset: 0; }
 }
 </style>
 <script src="search.js" defer></script>
+<script src="menu.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -331,7 +345,7 @@ footer p { margin: 0; max-width: 62em; }
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#top"><img src="assets/igel-mcp.svg" alt="" width="34" height="34"><span><span class="name">igel-mcp</span><span class="tag">Read-only MCP server for IGEL</span></span></a>
-    <nav class="nav" aria-label="Sections">
+    <nav class="nav" id="nav" aria-label="Sections">
       <a href="#top" aria-current="page">Home</a>
       <a href="#questions">Questions</a>
       <a href="#safety">Safety</a>
@@ -344,6 +358,7 @@ footer p { margin: 0; max-width: 62em; }
     <div class="tools">
       <button class="icon" type="button" id="search-open" aria-label="Search" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
       <button class="theme" type="button" id="theme" aria-label="Switch to dark mode">Dark mode</button>
+      <button class="icon" type="button" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="bars" d="M4 7h16M4 12h16M4 17h16"/><path class="cross" d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
   </div>
 </header>

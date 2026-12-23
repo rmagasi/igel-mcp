@@ -17,7 +17,7 @@ Run from the repository root:
     uv run website/build_docs.py --check          only check links and anchors
 
 It also writes the search index (search.json, one entry per section of the docs
-pages and of the landing page) and copies search.js next to it.
+pages and of the landing page) and copies search.js and menu.js next to it.
 """
 from __future__ import annotations
 
@@ -74,6 +74,8 @@ PAGES = [p for _, group in NAV for p in group]
 #: the arrow on menu links that leave the site, and the lens of the search button (the same drawings as on robertmagasi.com)
 ARROW = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h11v11M19 5L6 18"/></svg>'
 LENS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'
+#: the menu button on narrow screens: three lines, a cross while the menu is open
+BARS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="bars" d="M4 7h16M4 12h16M4 17h16"/><path class="cross" d="M6 6l12 12M18 6L6 18"/></svg>'
 NOTE_LABELS = {"note": "Note", "tip": "Tip", "important": "Important", "warning": "Warning", "caution": "Caution"}
 ALERT = re.compile(r"^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*\n?")
 
@@ -402,15 +404,17 @@ class Builder:
 </script>
 <link rel="stylesheet" href="{root}docs/docs.css">
 <script src="{root}search.js" defer></script>
+<script src="{root}menu.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="in">
   <a class="brand" href="{root}"><img src="{root}assets/igel-mcp.svg" alt="" width="34" height="34"><span><span class="name">igel-mcp</span><span class="tag">Documentation</span></span></a>
-  <nav class="topnav" aria-label="Site"><a href="{root}">Home</a><a href="{root}docs/" aria-current="page">Docs</a><a class="ext" href="{REPO_URL}/releases" target="_blank" rel="noopener" aria-label="Download, opens in a new tab">Download{ARROW}</a><a class="ext" href="{REPO_URL}" target="_blank" rel="noopener" aria-label="GitHub, opens in a new tab">GitHub{ARROW}</a></nav>
+  <nav class="topnav" id="nav" aria-label="Site"><a href="{root}">Home</a><a href="{root}docs/" aria-current="page">Docs</a><a class="ext" href="{REPO_URL}/releases" target="_blank" rel="noopener" aria-label="Download, opens in a new tab">Download{ARROW}</a><a class="ext" href="{REPO_URL}" target="_blank" rel="noopener" aria-label="GitHub, opens in a new tab">GitHub{ARROW}</a></nav>
   <div class="tools">
     <button class="icon" type="button" id="search-open" aria-label="Search" hidden>{LENS}</button>
     <button class="theme" type="button" id="theme" aria-label="Switch to dark mode">Dark mode</button>
+    <button class="icon" type="button" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav" hidden>{BARS}</button>
   </div>
 </div></header>
 <div class="shell">
@@ -470,14 +474,16 @@ class Builder:
         self.search.append({"p": "Documentation", "h": "", "w": "Docs", "u": "docs/", "c": plain(self.overview())})
         for slug, _, _, _ in PAGES:
             self.search += page_entries(self.sources[slug].title, f"docs/{slug}/", rendered[slug][0])
-        if not (here / "search.js").is_file():
-            self.errors.append("website/search.js is missing, the pages load it")
+        for script in ("search.js", "menu.js"):
+            if not (here / script).is_file():
+                self.errors.append(f"website/{script} is missing, the pages load it")
         if self.errors or out is None:
             return
         docs = out / "docs"
         docs.mkdir(parents=True, exist_ok=True)
         (out / "search.json").write_text(json.dumps(self.search, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-        shutil.copyfile(here / "search.js", out / "search.js")
+        for script in ("search.js", "menu.js"):
+            shutil.copyfile(here / script, out / script)
         css = (here / "docs.css").read_text(encoding="utf-8")
         css += "\n/* code colours, made by Pygments */\n" + HtmlFormatter(style="default").get_style_defs(".code")
         css += "\n" + HtmlFormatter(style="github-dark").get_style_defs(':root[data-theme="dark"] .code') + "\n"
