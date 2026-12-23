@@ -4,9 +4,9 @@
 @font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("/fonts/inter-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("/fonts/inter-latin-600-normal.woff2") format("woff2"); }
 @font-face { font-family: "JetBrains Mono"; font-weight: 400; font-display: swap; src: url("/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); }
-:root { --bg:#f8fafc; --surface:#fff; --line:#e1e6ed; --text:#1c1e26; --muted:#5b636d; --accent:#0056b2; --accent-hover:#003c82; --tint:#dbeafe; --tint-fg:#1e40af; --signal:#7cc0ff; --dot:#e1e6ed; --code-bg:#eef2f7; --warn-bg:#fff4ce; --warn-line:#e6c65a; --imp-bg:#f3e8ff; --imp-line:#8250df; --tip-bg:#dff6dd; --tip-line:#1a7f37; --caution-bg:#fde7e9; --caution-line:#c42b1c;
+:root { --bg:#f8fafc; --surface:#fff; --line:#e1e6ed; --text:#1c1e26; --muted:#5b636d; --accent:#0056b2; --accent-hover:#003c82; --fill: #0056b2; --fill-hover: #003c82; --tint:#dbeafe; --tint-fg:#1e40af; --signal:#7cc0ff; --dot:#e1e6ed; --code-bg:#eef2f7; --warn-bg:#fff4ce; --warn-line:#e6c65a; --imp-bg:#f3e8ff; --imp-line:#8250df; --tip-bg:#dff6dd; --tip-line:#1a7f37; --caution-bg:#fde7e9; --caution-line:#c42b1c;
   --display:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace; color-scheme:light; }
-:root[data-theme="dark"] { --bg:#1c1e26; --surface:#262933; --line:#363a47; --text:#f3f4f6; --muted:#a8b0bb; --accent:#5aa9ff; --accent-hover:#8cc4ff; --tint:#1f3450; --tint-fg:#a9cfff; --dot:#2b2f3a; --code-bg:#1f222b; --warn-bg:#3d3420; --warn-line:#7a6521; --imp-bg:#2d2440; --imp-line:#a371f7; --tip-bg:#1f3324; --tip-line:#3fb950; --caution-bg:#442726; --caution-line:#ff7b72; color-scheme:dark; }
+:root[data-theme="dark"] { --bg:#1c1e26; --surface:#262933; --line:#363a47; --text:#f3f4f6; --muted:#a8b0bb; --accent:#5aa9ff; --accent-hover:#8cc4ff; --fill: #0f5fbd; --fill-hover: #1a6dd0; --tint:#1f3450; --tint-fg:#a9cfff; --dot:#2b2f3a; --code-bg:#1f222b; --warn-bg:#3d3420; --warn-line:#7a6521; --imp-bg:#2d2440; --imp-line:#a371f7; --tip-bg:#1f3324; --tip-line:#3fb950; --caution-bg:#442726; --caution-line:#ff7b72; color-scheme:dark; }
 * { box-sizing:border-box; } html { scroll-behavior:smooth; scrollbar-gutter:stable; }
 body { margin:0; background:var(--bg) radial-gradient(var(--dot) 1px,transparent 1px) 0 0 / 14px 14px; color:var(--text); font-family:var(--body); font-size:16px; line-height:1.6; border-top:4px solid var(--accent); }
 a { color:var(--accent); text-underline-offset:3px; } a:hover { color:var(--accent-hover); }
@@ -21,7 +21,6 @@ img { max-width:100%; height:auto; }
 /* Menu: the current page, links that leave the site, and the buttons at the right */
 .nav a[aria-current="page"], .topnav a[aria-current="page"] { color: var(--accent); font-weight: 600; }
 .ext { white-space: nowrap; }
-.ext svg { margin-left: 4px; }
 .tools { display: flex; align-items: center; gap: 10px; }
 .icon { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border: 1px solid var(--line);
   border-radius: 6px; background: var(--surface); color: var(--text); cursor: pointer; }
@@ -106,6 +105,15 @@ footer { background:var(--surface); border-top:1px solid var(--line); padding:28
   .top .wrap, .top .in { justify-content: space-between; gap: 10px; }
 }
 @media (max-width: 780px) { #nav.open { padding-inline: 16px; } }
+/* The one action of the site as a blue button, like on the sister sites. Up to 480px it sits in the menu */
+.cta-btn { flex: none; height: 40px; padding: 0 15px; border-radius: 6px; background: var(--fill); font-size: 14px; font-weight: 600; line-height: 40px; white-space: nowrap; text-decoration: none; }
+.cta-btn, .cta-btn:hover { color: #fff; }
+.cta-btn:hover { background: var(--fill-hover); }
+#nav a.cta-row { display: none; }
+@media (max-width: 480px) {
+  .cta-btn:not(.cta-row) { display: none; }
+  #nav.open a.cta-row { display: block; height: auto; margin-top: 14px; padding: 12px 20px; border: 2px solid var(--fill); border-top: 2px solid var(--fill); font-size: 15px; line-height: 1.6; text-align: center; color: #fff; }
+}
 .skip { position:absolute; left:-9999px; } .skip:focus { left:16px; top:12px; background:var(--surface); padding:8px 12px; z-index:20; }
 .pagelist { list-style:none; padding:0; margin:0 0 8px; } .pagelist li { padding:12px 0; border-top:1px solid var(--line); margin:0; } .pagelist a { font-weight:600; } .pagelist span { display:block; color:var(--muted); font-size:15px; }
 .diagram-note { font-size:14.5px; color:var(--muted); margin-top:-6px; }

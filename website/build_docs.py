@@ -71,8 +71,6 @@ NAV = [
     ]),
 ]
 PAGES = [p for _, group in NAV for p in group]
-#: the arrow on menu links that leave the site, and the lens of the search button (the same drawings as on robertmagasi.com)
-ARROW = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h11v11M19 5L6 18"/></svg>'
 LENS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'
 #: the menu button on narrow screens: three lines, a cross while the menu is open
 BARS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="bars" d="M4 7h16M4 12h16M4 17h16"/><path class="cross" d="M6 6l12 12M18 6L6 18"/></svg>'
@@ -410,10 +408,11 @@ class Builder:
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="in">
   <a class="brand" href="{root}"><img src="{root}assets/igel-mcp.svg" alt="" width="34" height="34"><span><span class="name">igel-mcp</span><span class="tag">Documentation</span></span></a>
-  <nav class="topnav" id="nav" aria-label="Site"><a href="{root}">Home</a><a href="{root}docs/" aria-current="page">Docs</a><a class="ext" href="{REPO_URL}/releases" target="_blank" rel="noopener" aria-label="Download, opens in a new tab">Download{ARROW}</a><a class="ext" href="{REPO_URL}" target="_blank" rel="noopener" aria-label="GitHub, opens in a new tab">GitHub{ARROW}</a></nav>
+  <nav class="topnav" id="nav" aria-label="Site"><a href="{root}">Home</a><a href="{root}docs/" aria-current="page">Docs</a><a class="ext" href="{REPO_URL}" target="_blank" rel="noopener" aria-label="GitHub, opens in a new tab">GitHub</a><a class="cta-btn cta-row" href="{REPO_URL}/releases" target="_blank" rel="noopener" aria-label="Download, opens in a new tab">Download</a></nav>
   <div class="tools">
     <button class="icon" type="button" id="search-open" aria-label="Search" hidden>{LENS}</button>
     <button class="theme" type="button" id="theme" aria-label="Switch to dark mode">Dark mode</button>
+    <a class="cta-btn" href="{REPO_URL}/releases" target="_blank" rel="noopener" aria-label="Download, opens in a new tab">Download</a>
     <button class="icon" type="button" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav" hidden>{BARS}</button>
   </div>
 </div></header>
