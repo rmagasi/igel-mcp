@@ -2,6 +2,12 @@
 
 All notable changes to igel-mcp. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.4] - 2026-12-24
+
+### Added
+
+- **The Windows files are signed.** `igel-mcp.exe`, `igel-mcp-configure.exe`, the MSI and setup.exe carry a signature of "Open Source Developer Robert Daniel Magasi" (certificate from Certum), "Unknown publisher" is gone. The certificate is new, so Windows may still show "Windows protected your PC" for a while (More info > Run anyway). How signing works and how to check a download: [Code signing policy](docs/code-signing-policy.md)
+
 ## [0.1.3] - 2026-12-22
 
 ### Added

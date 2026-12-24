@@ -1,12 +1,32 @@
 # Code signing policy
 
-Status: the Windows files are **not signed**. Windows shows "Unknown publisher" and may show "Windows protected your PC" (More info > Run anyway). Check every download against the `SHA256SUMS` file of its release, for example with `Get-FileHash <file> -Algorithm SHA256` in PowerShell.
+Status: from version 0.1.4 the Windows files are **signed**. Windows shows the publisher "Open Source Developer Robert Daniel Magasi". Versions up to 0.1.3 are not signed.
 
-An application for free code signing at the [SignPath Foundation](https://signpath.org) in December 2026 was not accepted: their program is for projects that already show public use, and igel-mcp is new. A new application follows when the project has that record. This page describes how signing will work then.
+The certificate is new. Until Microsoft Defender SmartScreen knows it, Windows may still show "Windows protected your PC" (More info > Run anyway).
 
-## What will be signed
+## The certificate
 
-Only the Windows release files that the GitHub Actions workflow `windows-package.yml` builds from this repository: `igel-mcp.exe`, `igel-mcp-configure.exe`, `igel-mcp-<version>-x64.msi` and `igel-mcp-<version>-setup.exe`. Every signing request will be approved by hand. Files built anywhere else are never signed.
+- An "Open Source Code Signing" certificate of [Certum](https://www.certum.eu) (Asseco Data Systems S.A.), issued to Robert Magasi as a person after an identity check. Certum puts "Open Source Developer" in front of the name.
+- Subject: `CN=Open Source Developer Robert Daniel Magasi, O=Open Source Developer, L=Wetzikon, S=Zürich, C=CH`
+- SHA-1 thumbprint: `8B8B92B6DF01F8398B7324964E3114328777BD1B`, valid until 24 December 2027. A renewed certificate has a new thumbprint, this page then names it.
+- The private key is kept in Certum's cloud service and cannot be exported. It is not in this repository and not on a build machine.
+- Certum issues this certificate for open-source software only. igel-mcp is free and under the Apache License 2.0.
+
+## What is signed
+
+Only the Windows release files that the GitHub Actions workflow `windows-package.yml` builds from this repository: `igel-mcp.exe`, `igel-mcp-configure.exe`, `igel-mcp-<version>-x64.msi` and `igel-mcp-<version>-setup.exe`. The two exes inside the ZIP and the MSI are the signed ones. Files built anywhere else are never signed. The Python package on PyPI is not signed with this certificate.
+
+## How signing works
+
+- Signing happens only in that workflow, and only for a version tag (`v0.1.4` and so on). The login to the signing service is kept in a GitHub environment that takes version tags only. Version tags are pushed by the maintainer.
+- The files are signed with SHA-256 and get a time stamp from Certum, so a signature stays valid after the certificate has run out.
+- Before a release is published, the build checks every file for a valid signature of this certificate, then runs the install tests on the signed files. If signing fails, there is no release.
+
+## How to check a download
+
+- Right-click the file, Properties, Digital Signatures: the signer is "Open Source Developer Robert Daniel Magasi".
+- Or in PowerShell: `Get-AuthenticodeSignature <file>` shows `Valid` and the signer.
+- Every release also has a `SHA256SUMS` file: `Get-FileHash <file> -Algorithm SHA256` must show the value listed there.
 
 ## Team and roles
 

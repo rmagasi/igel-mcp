@@ -5,7 +5,7 @@
 - **Windows, ZIP** (no installation): unpack `igel-mcp-<version>-windows-x64.zip`, for example into `C:\Program Files`, it holds the folder `igel-mcp` with `igel-mcp.exe` and `igel-mcp-configure.exe`. Install the ODBC driver yourself.
 - **With Python 3.10 or later** (Linux, macOS, Windows): `uv tool install "igel-mcp[mssql]"`, with the extras you need: `mssql` for SQL Server, `derby` for the embedded database. PostgreSQL needs no extra. uv puts the program in its tool folder (`uv tool dir --bin` shows it, on Windows usually `%USERPROFILE%\.local\bin\igel-mcp.exe`). On Windows `igel-mcp-configure` starts the setup wizard. See [uv](https://docs.astral.sh/uv/).
 
-The Windows files are not signed yet. Why, how to check a download, and what igel-mcp sends where: [Code signing policy](code-signing-policy.md). The licenses of the software inside the Windows package are in `THIRD-PARTY-NOTICES.txt` in the install folder.
+The Windows files are signed from version 0.1.4: Windows shows the publisher "Open Source Developer Robert Daniel Magasi". How to check a download, and what igel-mcp sends where: [Code signing policy](code-signing-policy.md). The licenses of the software inside the Windows package are in `THIRD-PARTY-NOTICES.txt` in the install folder.
 
 setup.exe and the MSI add the install folder to the system `PATH`, so `igel-mcp` works in a new PowerShell window. They upgrade an older version in place.
 

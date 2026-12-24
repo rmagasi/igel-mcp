@@ -152,8 +152,8 @@ def test_setup_wizard_exe_is_built():
 
 @pytest.mark.parametrize("name", ["igel-mcp.exe", "igel-mcp-configure.exe"])
 def test_exes_carry_the_version_resource(name):
-    """Code signing through SignPath Foundation needs the product name to be
-    the project name and one product version for the whole build."""
+    """The signed exes show the project name as product and one product
+    version for the whole build."""
     path = os.path.join(os.path.dirname(EXE), name)
     ps = ("$v = (Get-Item -LiteralPath $env:EXE_UNDER_TEST).VersionInfo; "
           "Write-Output ($v.ProductName + '|' + $v.ProductVersion + '|' + $v.OriginalFilename)")

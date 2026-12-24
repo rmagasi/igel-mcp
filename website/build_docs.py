@@ -65,7 +65,7 @@ NAV = [
     ]),
     ("Project", [
         ("changelog", "CHANGELOG.md", "Changelog", "What changed in each version"),
-        ("code-signing-policy", "docs/code-signing-policy.md", "Code signing policy", "The Windows files are not signed yet: how to check a download"),
+        ("code-signing-policy", "docs/code-signing-policy.md", "Code signing policy", "How the Windows files are signed and how to check a download"),
         ("install-terms", "docs/install-terms.md", "Install terms", "What the installer and the setup wizard download and accept on your behalf"),
         ("license-and-disclaimer", "README.md#License and disclaimer", "License and disclaimer", "Apache License 2.0, and the terms of use at your own risk"),
     ]),

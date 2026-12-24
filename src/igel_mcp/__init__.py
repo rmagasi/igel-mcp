@@ -1,3 +1,3 @@
 """igel-mcp: read-only MCP server for IGEL UMS and IGEL OS endpoints."""
 
-__version__ = "0.1.3"
+__version__ = "0.1.4"
