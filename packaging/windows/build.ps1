@@ -3,11 +3,20 @@
 # Runs in GitHub Actions (.github/workflows/windows-package.yml) and in the lab.
 # Every package comes from uv.lock, also PyInstaller: the exe that ships is
 # built from the versions the tests ran with.
-param([string]$Python = "3.12")
+# -ZipOnly: only make the ZIP again from dist\igel-mcp, after its exes were signed.
+param([string]$Python = "3.12", [switch]$ZipOnly)
 
 $ErrorActionPreference = 'Continue'   # uv writes progress to stderr, Windows PowerShell 5 would stop on it
 $repo = Resolve-Path (Join-Path $PSScriptRoot "..\..")
 Set-Location $repo
+if ($ZipOnly) {
+    $version = (& "dist\igel-mcp\igel-mcp.exe" --version).Trim()
+    if ($LASTEXITCODE -ne 0 -or -not $version) { throw "dist\igel-mcp\igel-mcp.exe does not start" }
+    $zip = "dist\igel-mcp-$version-windows-x64.zip"
+    Compress-Archive -Path dist\igel-mcp -DestinationPath $zip -Force
+    "built $zip again"
+    return
+}
 $env:UV_LINK_MODE = 'copy'
 $env:UV_PROJECT_ENVIRONMENT = 'build\venv'
 Remove-Item -Recurse -Force build, dist -ErrorAction SilentlyContinue

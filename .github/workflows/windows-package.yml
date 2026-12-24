@@ -2,6 +2,9 @@
 # built exe and the installers, and attaches them to the GitHub release of a
 # version tag (v0.1.0 and so on).
 # Run by hand from the Actions tab for a test build without a release.
+# A release is always signed (docs/code-signing-policy.md), a manual run only
+# with the input "sign". Signing uses the environment release-signing: the run
+# waits for the maintainer's approval, then gets the SimplySign login.
 name: Windows package
 
 on:
@@ -17,6 +20,10 @@ on:
         description: Show the build number next to the version in the wizard (switch off for pictures of the release)
         type: boolean
         default: true
+      sign:
+        description: Sign the files with the code signing certificate (the run then waits for approval)
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # create the release and upload the files
@@ -25,6 +32,9 @@ jobs:
   build:
     runs-on: windows-latest
     timeout-minutes: 45
+    environment: ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.sign == true) && 'release-signing' || '' }}
+    env:
+      SIGN: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.sign == true }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7
 
@@ -49,12 +59,57 @@ jobs:
           $env:IGEL_MCP_EXE = "$PWD\dist\igel-mcp\igel-mcp.exe"
           uv run --locked --python 3.12 --extra dev pytest -q -p no:cacheprovider tests/package
 
+      # Signing. The certificate is usable from the login step to the logout
+      # step, in between run only the scripts of this repository and WiX.
+      - name: Install SimplySign Desktop (pinned version, hash and publisher checked)
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: ./packaging/windows/signing/Install-SimplySign.ps1
+
+      - name: Log in to SimplySign
+        if: env.SIGN == 'true'
+        shell: pwsh
+        env:
+          CERTUM_USERNAME: ${{ secrets.CERTUM_USERNAME }}
+          CERTUM_OTP_URI: ${{ secrets.CERTUM_OTP_URI }}
+          CERTUM_THUMBPRINT: ${{ vars.CERTUM_THUMBPRINT }}
+        run: ./packaging/windows/signing/Connect-SimplySign.ps1
+
+      - name: Sign igel-mcp.exe and igel-mcp-configure.exe, make the ZIP again
+        if: env.SIGN == 'true'
+        shell: pwsh
+        env:
+          CERTUM_THUMBPRINT: ${{ vars.CERTUM_THUMBPRINT }}
+        run: |
+          ./packaging/windows/signing/Sign-Files.ps1 -Path dist\igel-mcp\igel-mcp.exe, dist\igel-mcp\igel-mcp-configure.exe
+          ./packaging/windows/build.ps1 -ZipOnly
+
       - name: Build the MSI and setup.exe
         shell: pwsh
+        env:
+          CERTUM_THUMBPRINT: ${{ vars.CERTUM_THUMBPRINT }}
         run: |
-          ./packaging/windows/build-installer.ps1 -BuildNumber ${{ github.run_number }}
-          # a second, newer MSI for the upgrade test
-          ./packaging/windows/build-installer.ps1 -MsiVersion 99.0.0.0 -MsiOnly -OutDir build\newer
+          $sign = @{}
+          if ($env:SIGN -eq 'true') { $sign.Sign = $true }
+          ./packaging/windows/build-installer.ps1 -BuildNumber ${{ github.run_number }} @sign
+
+      - name: Log out of SimplySign
+        if: always() && env.SIGN == 'true'
+        shell: pwsh
+        env:
+          CERTUM_THUMBPRINT: ${{ vars.CERTUM_THUMBPRINT }}
+        run: ./packaging/windows/signing/Disconnect-SimplySign.ps1
+
+      - name: Check the signatures of the files that ship
+        if: env.SIGN == 'true'
+        shell: pwsh
+        env:
+          CERTUM_THUMBPRINT: ${{ vars.CERTUM_THUMBPRINT }}
+        run: ./packaging/windows/signing/Test-ReleaseSignatures.ps1
+
+      - name: Build a second, newer MSI for the upgrade test (never signed)
+        shell: pwsh
+        run: ./packaging/windows/build-installer.ps1 -MsiVersion 99.0.0.0 -MsiOnly -OutDir build\newer
 
       - name: Test the installers (install, upgrade, uninstall, setup.exe without the ODBC driver, upgrade while running)
         timeout-minutes: 25
@@ -111,7 +166,7 @@ jobs:
           $files = @(Get-ChildItem dist\*.zip, dist\*-x64.msi, dist\*-setup.exe, dist\SHA256SUMS | ForEach-Object FullName)
           gh release create $env:NAME @files --draft --prerelease --target $env:GITHUB_SHA `
             --title "Test build $env:NAME ($env:GITHUB_REF_NAME)" `
-            --notes "Test build from a manual run, not a release. Not signed."
+            --notes "Test build from a manual run, not a release. $(if ($env:SIGN -eq 'true') { 'Signed.' } else { 'Not signed.' })"
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Attach the files to the release
@@ -135,7 +190,7 @@ jobs:
             "- igel-mcp-<version>-windows-x64.zip: no installation",
             "- SHA256SUMS: checksums of these files",
             "",
-            "The Windows files of this release are not signed yet: Windows shows `"Unknown publisher`" and may show `"Windows protected your PC`" (More info > Run anyway). Check the files against SHA256SUMS.",
+            "The Windows files of this release are signed: Windows shows the publisher `"Open Source Developer Robert Daniel Magasi`" (certificate from Certum). The certificate is new, so Microsoft Defender SmartScreen may still show `"Windows protected your PC`" for a while (More info > Run anyway). Check the files against SHA256SUMS.",
             "",
             "See the README for setup: https://github.com/${{ github.repository }}#readme",
             "",

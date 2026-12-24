@@ -9,8 +9,11 @@
 # with a higher -BuildNumber).
 # -MsiVersion: an explicit MSI version, the upgrade test needs one that is
 # higher in the first three fields (Windows Installer ignores the fourth).
+# -Sign: sign the MSI, the engine inside setup.exe and setup.exe with the
+# certificate CERTUM_THUMBPRINT (signing\Sign-Files.ps1, SimplySign Desktop must
+# be logged in). The two exes must be signed before, the MSI packs them as they are.
 param([int]$BuildNumber = 0, [string]$WixVersion = "7.0.0", [switch]$MsiOnly, [string]$OutDir = "dist",
-      [string]$MsiVersion = "")
+      [string]$MsiVersion = "", [switch]$Sign)
 
 $ErrorActionPreference = 'Stop'
 $repo = Resolve-Path (Join-Path $PSScriptRoot "..\..")
@@ -18,6 +21,12 @@ Set-Location $repo
 $app = Join-Path $repo "dist\igel-mcp"
 if (-not (Test-Path "$app\igel-mcp.exe")) { throw "dist\igel-mcp\igel-mcp.exe missing, run build.ps1 first" }
 if (-not (Test-Path "$app\igel-mcp-configure.exe")) { throw "dist\igel-mcp\igel-mcp-configure.exe missing" }
+$signFiles = Join-Path $PSScriptRoot "signing\Sign-Files.ps1"
+if ($Sign) {
+    foreach ($f in "$app\igel-mcp.exe", "$app\igel-mcp-configure.exe") {
+        if ((Get-AuthenticodeSignature $f).Status -ne 'Valid') { throw "$f is not signed, sign it before the installers are built" }
+    }
+}
 
 function Run($what, [scriptblock]$cmd) {
     & $cmd 2>&1 | ForEach-Object { "$_" }
@@ -88,11 +97,24 @@ Run "MSI" {
         -d "Version=$msiVersion" -d "BrandDir=$brand" -d "AppDir=$app" -d "LicenseRtf=$work\license.rtf" `
         -intermediatefolder "$work\msi-$BuildNumber" -o $msi "$PSScriptRoot\installer\igel-mcp.wxs"
 }
+if ($Sign) { & $signFiles -Path $msi -Description "igel-mcp" }
 if ($MsiOnly) { Remove-Item "$out\*.wixpdb" -ErrorAction SilentlyContinue; "built $msi"; return }
 Run "setup.exe" {
     wix build -arch x64 -acceptEula wix7 -ext WixToolset.BootstrapperApplications.wixext `
         -d "Version=$msiVersion" -d "BrandDir=$brand" -d "Msi=$msi" -d "LicenseRtf=$work\license.rtf" -d "ThemeFile=$PSScriptRoot\installer\theme.xml" `
         -intermediatefolder "$work\bundle" -o $setup "$PSScriptRoot\installer\bundle.wxs"
+}
+if ($Sign) {
+    # order per the WiX documentation (https://docs.firegiant.com/wix/tools/signing/):
+    # take the engine out of the bundle, sign it, put it back, then sign the bundle
+    $engine = "$work\bundle\engine.exe"
+    $signed = "$work\bundle\setup-signed.exe"
+    Remove-Item $engine, $signed -ErrorAction SilentlyContinue
+    Run "take the engine out of setup.exe" { wix burn detach $setup -engine $engine }
+    & $signFiles -Path $engine -Description "igel-mcp setup"
+    Run "put the signed engine back" { wix burn reattach $setup -engine $engine -o $signed }
+    Move-Item -Force $signed $setup
+    & $signFiles -Path $setup -Description "igel-mcp setup"
 }
 Remove-Item "$out\*.wixpdb" -ErrorAction SilentlyContinue
 if (Test-Path "$out\msodbcsql18.msi") { throw "msodbcsql18.msi must never be shipped" }
