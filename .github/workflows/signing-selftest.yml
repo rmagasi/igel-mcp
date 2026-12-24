@@ -1,0 +1,59 @@
+# Checks that this repository can sign with the Certum certificate
+# ("Open Source Developer Robert Daniel Magasi", key in the SimplySign cloud):
+# installs SimplySign Desktop, logs in, signs one throwaway file, checks the
+# signature, logs out. Nothing is built from the project, nothing is uploaded
+# and no release is touched. Started by hand only.
+#
+# Needs the environment "release-signing" with
+#   secret   CERTUM_USERNAME    the SimplySign login (mail address)
+#   secret   CERTUM_OTP_URI     the otpauth://totp/... line from the activation QR code
+#   variable CERTUM_THUMBPRINT  SHA-1 thumbprint of the certificate (public)
+# The environment asks the maintainer for approval before the job starts.
+name: Signing self-test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  selftest:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    environment: release-signing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7
+
+      # no secret is in reach of this step
+      - name: Install SimplySign Desktop (pinned version, hash and publisher checked)
+        shell: pwsh
+        run: ./packaging/windows/signing/Install-SimplySign.ps1
+
+      # the throwaway file is made before the login, so nothing but the
+      # signing itself runs while the certificate is usable
+      - name: Make a throwaway exe
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\selftest" | Out-Null
+          Add-Type -TypeDefinition 'public class SelfTest { public static void Main() { } }' `
+            -OutputAssembly "$env:RUNNER_TEMP\selftest\selftest.exe" -OutputType ConsoleApplication
+
+      - name: Log in to SimplySign
+        shell: pwsh
+        env:
+          CERTUM_USERNAME: ${{ secrets.CERTUM_USERNAME }}
+          CERTUM_OTP_URI: ${{ secrets.CERTUM_OTP_URI }}
+          CERTUM_THUMBPRINT: ${{ vars.CERTUM_THUMBPRINT }}
+        run: ./packaging/windows/signing/Connect-SimplySign.ps1
+
+      - name: Sign the throwaway exe and check the signature
+        shell: pwsh
+        env:
+          CERTUM_THUMBPRINT: ${{ vars.CERTUM_THUMBPRINT }}
+        run: ./packaging/windows/signing/Sign-Files.ps1 -Path "$env:RUNNER_TEMP\selftest\selftest.exe" -Description "igel-mcp signing self-test"
+
+      - name: Log out
+        if: always()
+        shell: pwsh
+        run: ./packaging/windows/signing/Disconnect-SimplySign.ps1
