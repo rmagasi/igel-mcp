@@ -1,8 +1,11 @@
 # Last check before the files of a signed build are tested and published:
 # every file that ships must carry a valid signature of the certificate
 # CERTUM_THUMBPRINT with a time stamp. Checked are the two exes, the same two
-# inside the ZIP, the MSI, setup.exe and the engine inside setup.exe.
-# Needs no login, runs after SimplySign Desktop was ended.
+# inside the ZIP, the MSI and setup.exe. Needs no login, runs after SimplySign
+# Desktop was ended.
+# The engine inside setup.exe cannot be checked here: "wix burn detach" hands
+# it out without its signature, that is what the command is for. The install
+# test checks it instead, on the copy that setup keeps in the Package Cache.
 param([string]$Dist = "dist")
 
 $ErrorActionPreference = 'Stop'
@@ -38,10 +41,6 @@ try {
     Check "$tmp\zip\igel-mcp\igel-mcp.exe" "igel-mcp.exe in the ZIP"
     Check "$tmp\zip\igel-mcp\igel-mcp-configure.exe" "igel-mcp-configure.exe in the ZIP"
 
-    $env:PATH = "$env:USERPROFILE\.dotnet\tools;$env:PATH"
-    & wix burn detach $setup -engine "$tmp\engine.exe" 2>&1 | ForEach-Object { "$_" }
-    if ($LASTEXITCODE -ne 0) { throw "could not take the engine out of setup.exe (exit $LASTEXITCODE)" }
-    Check "$tmp\engine.exe" "the engine inside setup.exe"
 }
 finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
 "all signatures are valid: $thumb"

@@ -102,6 +102,20 @@ Check "setup.exe exit code ($($r.Code))" ($r.Code -eq 0)
 Check "no restart needed (exit code not 3010)" ($r.Code -ne 3010)
 Check "igel-mcp in the folder given to setup" (Test-Path "$dir2\igel-mcp.exe")
 Check "setup.exe leaves the ODBC driver alone" (-not (Odbc18))
+# a signed build: the installed exe carries the signature, and so does the copy of setup that
+# Windows keeps in the Package Cache for repair and uninstall. That copy is the engine of setup.exe,
+# which is signed on its own in the build.
+if ($env:SIGN -eq 'true') {
+    $thumb = ($env:CERTUM_THUMBPRINT -replace '\s', '').ToUpper()
+    $sig = Get-AuthenticodeSignature "$dir2\igel-mcp.exe"
+    Check "installed igel-mcp.exe is signed ($($sig.Status))" ($sig.Status -eq 'Valid' -and $sig.SignerCertificate.Thumbprint -eq $thumb)
+    $kept = @(Get-ChildItem "$env:ProgramData\Package Cache\*\$(Split-Path $Setup -Leaf)" -ErrorAction SilentlyContinue)
+    Check "setup kept one copy of itself in the Package Cache ($($kept.Count))" ($kept.Count -eq 1)
+    if ($kept.Count -ge 1) {
+        $sig = Get-AuthenticodeSignature $kept[0].FullName
+        Check "the kept copy of setup (its engine) is signed ($($sig.Status))" ($sig.Status -eq 'Valid' -and $sig.SignerCertificate.Thumbprint -eq $thumb)
+    }
+}
 $r = Exec "$dir2\igel-mcp.exe" @('odbc', 'status') 60
 Check "igel-mcp odbc status reports it missing ($($r.Code))" ($r.Code -eq 1)
 

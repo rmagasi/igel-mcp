@@ -116,6 +116,7 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          CERTUM_THUMBPRINT: ${{ vars.CERTUM_THUMBPRINT }}
         run: |
           $msi = (Get-ChildItem dist\*-x64.msi).FullName
           $setup = (Get-ChildItem dist\*-setup.exe).FullName
