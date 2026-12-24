@@ -2,13 +2,15 @@
 # ("Open Source Developer Robert Daniel Magasi", key in the SimplySign cloud):
 # installs SimplySign Desktop, logs in, signs one throwaway file, checks the
 # signature, logs out. Nothing is built from the project, nothing is uploaded
-# and no release is touched. Started by hand only.
+# and no release is touched. Started by hand only, and on a version tag: the
+# environment takes no branch.
 #
 # Needs the environment "release-signing" with
 #   secret   CERTUM_USERNAME    the SimplySign login (mail address)
 #   secret   CERTUM_OTP_URI     the otpauth://totp/... line from the activation QR code
 #   variable CERTUM_THUMBPRINT  SHA-1 thumbprint of the certificate (public)
-# The environment asks the maintainer for approval before the job starts.
+# The environment takes version tags (v*) only, pushing such a tag is the
+# maintainer's go for signing.
 name: Signing self-test
 
 on:

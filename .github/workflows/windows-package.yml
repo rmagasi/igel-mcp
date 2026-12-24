@@ -3,8 +3,9 @@
 # version tag (v0.1.0 and so on).
 # Run by hand from the Actions tab for a test build without a release.
 # A release is always signed (docs/code-signing-policy.md), a manual run only
-# with the input "sign". Signing uses the environment release-signing: the run
-# waits for the maintainer's approval, then gets the SimplySign login.
+# with the input "sign". Signing uses the environment release-signing, which
+# holds the SimplySign login and takes version tags (v*) only: a signed build
+# starts with a version tag, a manual run with "sign" has to be started on one.
 name: Windows package
 
 on:
@@ -21,7 +22,7 @@ on:
         type: boolean
         default: true
       sign:
-        description: Sign the files with the code signing certificate (the run then waits for approval)
+        description: Sign the files with the code signing certificate (works only when the run is started on a version tag)
         type: boolean
         default: false
 
