@@ -1,6 +1,8 @@
 # Builds the Windows package (igel-mcp.exe, ZIP, MSI and setup.exe), tests the
 # built exe and the installers, and attaches them to the GitHub release of a
 # version tag (v0.1.0 and so on).
+# Two jobs: "build" makes, signs and tests the files and may only read the
+# repository, "release" publishes them and is the only one that may write.
 # Run by hand from the Actions tab for a test build without a release.
 # A release is always signed (docs/code-signing-policy.md), a manual run only
 # with the input "sign". Signing uses the environment release-signing, which
@@ -14,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       draft_release:
-        description: Also attach the files to a draft pre-release (when the artifact storage is full)
+        description: Also attach the files to a draft pre-release
         type: boolean
         default: false
       stamp_build:
@@ -27,7 +29,7 @@ on:
         default: false
 
 permissions:
-  contents: write   # create the release and upload the files
+  contents: read
 
 jobs:
   build:
@@ -137,9 +139,8 @@ jobs:
             ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Set-Content dist\SHA256SUMS -Encoding ascii
           Get-Content dist\SHA256SUMS
 
+      # the release job takes the files from this artifact
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7
-        # a full artifact storage must not hide a good build or block the release step
-        continue-on-error: true
         with:
           name: igel-mcp-windows-x64
           path: |
@@ -158,14 +159,34 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # Publishes what the build job made: the release of a version tag, or a draft
+  # for a manual run that asks for one. The only job that may write to the
+  # repository. It builds nothing and runs nothing from the project.
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.draft_release)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write   # create the release and upload the files
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SIGN: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.sign == true }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333   # v8.0.2
+        with:
+          name: igel-mcp-windows-x64
+          path: dist
+
       - name: Attach the files to a draft pre-release (manual run)
-        if: github.event_name == 'workflow_dispatch' && inputs.draft_release
+        if: github.event_name == 'workflow_dispatch'
         shell: pwsh
         env:
-          GH_TOKEN: ${{ github.token }}
           NAME: build-${{ github.run_number }}
         run: |
-          $files = @(Get-ChildItem dist\*.zip, dist\*-x64.msi, dist\*-setup.exe, dist\SHA256SUMS | ForEach-Object FullName)
+          $files = @(Get-ChildItem dist/*.zip, dist/*-x64.msi, dist/*-setup.exe, dist/SHA256SUMS | ForEach-Object FullName)
+          if ($files.Count -ne 4) { throw "expected 4 files from the build, found $($files.Count)" }
           gh release create $env:NAME @files --draft --prerelease --target $env:GITHUB_SHA `
             --title "Test build $env:NAME ($env:GITHUB_REF_NAME)" `
             --notes "Test build from a manual run, not a release. $(if ($env:SIGN -eq 'true') { 'Signed.' } else { 'Not signed.' })"
@@ -175,10 +196,10 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         env:
-          GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          $files = @(Get-ChildItem dist\*.zip, dist\*-x64.msi, dist\*-setup.exe, dist\SHA256SUMS | ForEach-Object FullName)
+          $files = @(Get-ChildItem dist/*.zip, dist/*-x64.msi, dist/*-setup.exe, dist/SHA256SUMS | ForEach-Object FullName)
+          if ($files.Count -ne 4) { throw "expected 4 files from the build, found $($files.Count)" }
           gh release view $env:TAG 2>$null
           if ($LASTEXITCODE -eq 0) {
             Write-Host "release $env:TAG exists already, its files are not replaced: delete the release or tag a new version"
@@ -192,11 +213,11 @@ jobs:
             "- igel-mcp-<version>-windows-x64.zip: no installation",
             "- SHA256SUMS: checksums of these files",
             "",
-            "The Windows files of this release are signed: Windows shows the publisher `"Open Source Developer Robert Daniel Magasi`" (certificate from Certum). The certificate is new, so Microsoft Defender SmartScreen may still show `"Windows protected your PC`" for a while (More info > Run anyway). Check the files against SHA256SUMS.",
+            "The Windows files of this release are signed: Windows shows the publisher `"Open Source Developer Robert Daniel Magasi`" (certificate from Certum). The certificate is new, so Windows may still warn for a while: Edge says `"isn't commonly downloaded`" (arrow next to Delete, Keep anyway), and at the start Windows may show `"Windows protected your PC`" (More info, Run anyway). Check the files against SHA256SUMS.",
             "",
             "See the README for setup: https://github.com/${{ github.repository }}#readme",
             "",
             "Code signing policy: https://github.com/${{ github.repository }}/blob/main/docs/code-signing-policy.md"
           ) -join "`n"
-          gh release create $env:TAG @files --title $env:TAG --notes $notes --prerelease
+          gh release create $env:TAG @files --title $env:TAG --notes $notes
           if ($LASTEXITCODE -ne 0) { exit 1 }
