@@ -10,7 +10,7 @@ The Windows files are signed from version 0.1.4: Windows shows the publisher "Op
 setup.exe and the MSI add the install folder to the system `PATH`, so `igel-mcp` works in a new PowerShell window. They upgrade an older version in place.
 
 > [!NOTE]
-> Setup ends a running igel-mcp during an update, and in server mode stops the service and starts it again. Restart your AI apps afterwards, so they find igel-mcp again (Claude Desktop: quit it from the tray icon, then start it). On a server, run the MSI from an elevated prompt or use setup.exe. Versions 0.1.0 and 0.1.1 did not do this: if igel-mcp no longer starts after an update with one of them, see [Troubleshooting](troubleshooting.md#igel-mcp-no-longer-starts-after-an-update).
+> During an update, setup looks for a running igel-mcp, an AI app keeps it open in the background. If it finds one, it asks: quit your AI apps and choose Retry, or choose Ignore and setup ends igel-mcp itself. A silent install does not ask and ends it. Before the question, Windows checks which files are in use. On some PCs this takes a few minutes with only the progress bar. In server mode setup stops the service and starts it again. Restart your AI apps afterwards, so they find igel-mcp again (Claude Desktop: quit it from the tray icon, then start it). On a server, run the MSI from an elevated prompt or use setup.exe. Versions 0.1.0 and 0.1.1 did not do this: if igel-mcp no longer starts after an update with one of them, see [Troubleshooting](troubleshooting.md#igel-mcp-no-longer-starts-after-an-update).
 
 ## Uninstall
 

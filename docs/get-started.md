@@ -35,7 +35,7 @@ Nothing is installed on the thin clients or other IGEL OS devices. On the UMS se
 
 For the most common case: a Windows admin PC with an AI app (Claude Desktop, ChatGPT, GitHub Copilot or Gemini CLI), the UMS on SQL Server. Setup takes about ten minutes, no config file to edit.
 
-1. **Install:** download `igel-mcp-<version>-setup.exe` from the [latest release](https://github.com/rmagasi/igel-mcp/releases) and run it. It installs igel-mcp into `C:\Program Files\igel-mcp` (Options changes the folder), nothing else, no restart. The installer is signed from version 0.1.4. The certificate is new, so Windows may still show "Windows protected your PC" for a while: More info > Run anyway. The release has a `SHA256SUMS` file to check the download against.
+1. **Install:** download `igel-mcp-<version>-setup.exe` from the [latest release](https://github.com/rmagasi/igel-mcp/releases) and run it. It installs igel-mcp into `C:\Program Files\igel-mcp` (Options changes the folder), nothing else, no restart. The installer is signed from version 0.1.4. The certificate is new, so Windows may still warn for a while: Edge says "isn't commonly downloaded" (arrow next to Delete, Keep anyway), and at the start Windows may show "Windows protected your PC" (More info, Run anyway). The release has a `SHA256SUMS` file to check the download against.
 2. **Start the setup wizard:** Launch on the last page of the installer, or later from the Start menu, "Configure igel-mcp". It asks you to confirm the [disclaimer](../README.md#license-and-disclaimer) first, then:
    - **Data source:** "Directly from the UMS database and/or the IMI", then Microsoft SQL Server, and the IMI if you want live checks on devices.
 

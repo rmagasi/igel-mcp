@@ -2,7 +2,12 @@
 
 Status: from version 0.1.4 the Windows files are **signed**. Windows shows the publisher "Open Source Developer Robert Daniel Magasi". Versions up to 0.1.3 are not signed.
 
-The certificate is new. Until Microsoft Defender SmartScreen knows it, Windows may still show "Windows protected your PC" (More info > Run anyway).
+The certificate is new. Until Microsoft Defender SmartScreen knows it, Windows may still warn, in two places:
+
+- **In Edge after the download:** "isn't commonly downloaded". Click the arrow next to Delete, then Keep anyway.
+- **When you start the file:** "Windows protected your PC". Click More info, then Run anyway.
+
+In both, the publisher shown must be "Open Source Developer Robert Daniel Magasi". If another name stands there, or none, do not run the file.
 
 ## The certificate
 

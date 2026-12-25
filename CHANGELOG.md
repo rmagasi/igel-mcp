@@ -2,6 +2,12 @@
 
 All notable changes to igel-mcp. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- **Documentation:** the pages describe the warning Edge shows after the download of a newly signed file ("isn't commonly downloaded") and the question setup asks during an update when igel-mcp is still running
+
 ## [0.1.4] - 2026-12-24
 
 ### Added
