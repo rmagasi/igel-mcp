@@ -58,11 +58,11 @@ img { max-width:100%; height:auto; }
 @media (max-width: 360px) { .brand .tag { display: none; } }
 .shell { width:min(1120px,100% - 48px); margin:0 auto; display:grid; grid-template-columns:236px minmax(0,1fr) 148px; gap:16px; align-items:start; }
 .side { position:sticky; top:65px; max-height:calc(100vh - 65px); overflow:auto; padding:28px 0 40px; font-size:15px; }
-.side ul { list-style:none; margin:0 0 18px; padding:0; } .nav-group { margin:0 0 6px; padding:0 12px; font-weight:600; font-size:13.5px; color:var(--muted); }
+.side ul { list-style:none; margin:0 0 18px; padding:0; } .nav-group { margin:0 0 6px; padding:0 12px; font-weight:600; font-size:16px; line-height:1.4; letter-spacing:-.01em; color:var(--text); }
 .side a { display:block; padding:6px 12px; border-radius:5px; color:var(--text); text-decoration:none; position:relative; }
 .side a:hover { background:var(--code-bg); } .side a[aria-current="page"] { background:var(--tint); font-weight:600; }
 .side a[aria-current="page"]::before { content:""; position:absolute; left:0; top:8px; bottom:8px; width:3px; border-radius:2px; background:var(--accent); }
-/* The article is a clean sheet on the dotted page, from the header down to the footer. */
+/* The article is a white box on the dotted page, the menus beside it have boxes of their own (further down). Up to 780px it has the full width. */
 .doc { padding:36px 24px 72px; min-width:0; align-self:stretch; background:var(--surface); border-inline:1px solid var(--line); }
 .crumbs { display:flex; align-items:center; gap:10px; margin:0 0 14px; font-size:15px; }
 .pill { display:inline-block; font-size:12.5px; line-height:1.6; padding:1px 9px; border-radius:999px; background:var(--tint); color:var(--tint-fg); white-space:nowrap; }
@@ -80,11 +80,17 @@ th, td { text-align:left; padding:10px 14px; border-bottom:1px solid var(--line)
 .note { border-left:4px solid var(--accent); background:var(--tint); border-radius:0 6px 6px 0; padding:12px 18px; margin:18px 0; } .note p { margin:6px 0; } .note-label { font-weight:600; }
 .note-warning { border-color:var(--warn-line); background:var(--warn-bg); } .note-important { border-color:var(--imp-line); background:var(--imp-bg); } .note-tip { border-color:var(--tip-line); background:var(--tip-bg); } .note-caution { border-color:var(--caution-line); background:var(--caution-bg); }
 .doc img { border:1px solid var(--line); border-radius:8px; box-shadow:0 10px 30px rgba(0,30,70,.10); margin:10px 0; max-width:100%; display:block; }
-.toc { position:sticky; top:65px; padding:40px 0 40px 10px; font-size:14px; } .toc p { margin:0 0 8px; font-weight:600; color:var(--muted); } .toc ul { list-style:none; margin:0; padding:0; border-left:1px solid var(--line); } .toc a { display:block; padding:4px 12px; color:var(--muted); text-decoration:none; } .toc a:hover { color:var(--accent); }
+.toc { position:sticky; top:65px; padding:40px 0 40px 10px; font-size:14px; } .toc p { margin:0 0 8px; padding:0 12px; font-weight:600; font-size:16px; line-height:1.4; letter-spacing:-.01em; color:var(--text); } .toc ul { list-style:none; margin:0; padding:0; } .toc a { display:block; padding:4px 12px; color:var(--muted); text-decoration:none; } .toc a:hover { color:var(--accent); }
 .pagefoot { margin-top:56px; padding-top:18px; border-top:1px solid var(--line); font-size:14.5px; color:var(--muted); display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; }
 footer { background:var(--surface); border-top:1px solid var(--line); padding:28px 0 36px; font-size:14.5px; color:var(--muted); } footer .in { width:min(1120px,100% - 48px); margin:0 auto; } footer p { margin:0 auto; max-width:62em; text-align:center; color:var(--text); }
 .menu { display:none; }
-@media (max-width:1100px) { .shell { grid-template-columns:236px minmax(0,1fr); } .toc { display:none; } }
+@media (min-width:781px) {
+  .shell { grid-template-columns:248px minmax(0,1fr) 164px; gap:20px; padding-block:36px 64px; }
+  .side, .toc { top:89px; max-height:calc(100vh - 113px); overflow:auto; scrollbar-width:thin; padding:18px 10px; background:var(--surface); border:1px solid var(--line); border-radius:10px; }
+  .side { font-size:14.5px; } .side ul:last-child { margin-bottom:0; }
+  .doc { border:1px solid var(--line); border-radius:10px; padding:36px 32px 56px; }
+}
+@media (max-width:1100px) { .shell { grid-template-columns:248px minmax(0,1fr); } .toc { display:none; } }
 @media (max-width:780px) { .shell { display:block; width:100%; } .side { position:static; max-height:none; padding:0 16px; } .side nav { display:none; } .menu { display:block; margin:14px 0; } .menu[open] + nav { display:block; padding-top:10px; } .menu summary { cursor:pointer; padding:10px 14px; border:1px solid var(--line); border-radius:6px; background:var(--surface); font-weight:600; } .top .in { width:calc(100% - 32px); } .doc { padding:20px 16px 56px; border-inline:0; border-top:1px solid var(--line); }  }
 
 /* Menu up to 1080px wide: search and menu button in the header, everything else in the panel. The same on
