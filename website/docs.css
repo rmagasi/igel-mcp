@@ -1,5 +1,5 @@
 /* Docs pages of igel-mcp.com. Same colours, fonts and page width (1120px) as the landing page (website/index.html).
-   The dot grid covers the page as in the landing page's dotted sections, the article sits on a sheet.
+   The dot grid covers the page as on the landing page, the article sits on a sheet.
    Fonts come from website/fonts, no third-party requests. build_docs.py appends the code colours. */
 @font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("/fonts/inter-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("/fonts/inter-latin-600-normal.woff2") format("woff2"); }
